@@ -536,6 +536,7 @@ function feedDate(iso: string | null): { day: string; mon: string } {
       <a href="/" aria-current="page">Inicio</a>
       <a href="/mascotas">Mascotas</a>
       <a href="/adoptar">Adoptar</a>
+      <a href="/reunidos">Reunidos</a>
       <a href="/veterinarios">Vets</a>
       <a href="/insumos">Insumos</a>
       <a href="/noticias">Noticias</a>
@@ -578,8 +579,10 @@ function feedDate(iso: string | null): { day: string; mon: string } {
           <span class="stat-label">Hallados</span>
         </div>
         <div class="stat-item">
-          <span class="stat-num" style="color:var(--verde)">{reunidas ?? 0}</span>
-          <span class="stat-label">Reunidos</span>
+          <a href="/reunidos" class="stat-adopt-link">
+            <span class="stat-num" style="color:var(--verde)">{reunidas ?? 0}</span>
+            <span class="stat-label">Reunidos 🎉</span>
+          </a>
         </div>
         <div class="stat-item">
           <span class="stat-num">{totalVets ?? 0}</span>
@@ -849,6 +852,10 @@ function feedDate(iso: string | null): { day: string; mon: string } {
     <a href="/adoptar" class="nav-tab">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
       Adoptar
+    </a>
+    <a href="/reunidos" class="nav-tab">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Reunidos
     </a>
     <a href="/veterinarios" class="nav-tab">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>

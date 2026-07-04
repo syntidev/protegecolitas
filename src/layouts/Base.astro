@@ -54,6 +54,7 @@ const _ogImgIsDefault = !ogImage
         <a href="/"             class={`top-link${active('/')             ? ' top-link--on' : ''}`} aria-current={active('/')             ? 'page' : undefined}>Inicio</a>
         <a href="/mascotas"     class={`top-link${active('/mascotas')     ? ' top-link--on' : ''}`} aria-current={active('/mascotas')     ? 'page' : undefined}>Mascotas</a>
         <a href="/adoptar"      class={`top-link${active('/adoptar')      ? ' top-link--on' : ''}`} aria-current={active('/adoptar')      ? 'page' : undefined}>Adoptar</a>
+        <a href="/reunidos"     class={`top-link${active('/reunidos')     ? ' top-link--on' : ''}`} aria-current={active('/reunidos')     ? 'page' : undefined}>Reunidos</a>
         <a href="/veterinarios" class={`top-link${active('/veterinarios') ? ' top-link--on' : ''}`} aria-current={active('/veterinarios') ? 'page' : undefined}>Vets</a>
         <a href="/insumos"      class={`top-link${active('/insumos')      ? ' top-link--on' : ''}`} aria-current={active('/insumos')      ? 'page' : undefined}>Insumos</a>
         <a href="/noticias"     class={`top-link${active('/noticias')     ? ' top-link--on' : ''}`} aria-current={active('/noticias')     ? 'page' : undefined}>Noticias</a>
@@ -94,6 +95,11 @@ const _ogImgIsDefault = !ogImage
     <a href="/adoptar" class={`bnav-item${active('/adoptar') ? ' bnav-on' : ''}`} aria-current={active('/adoptar') ? 'page' : undefined}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
       <span class="bnav-label">Adoptar</span>
+    </a>
+
+    <a href="/reunidos" class={`bnav-item${active('/reunidos') ? ' bnav-on' : ''}`} aria-current={active('/reunidos') ? 'page' : undefined}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="bnav-label">Reunidos</span>
     </a>
 
     <a href="/veterinarios" class={`bnav-item${active('/veterinarios') ? ' bnav-on' : ''}`} aria-current={active('/veterinarios') ? 'page' : undefined}>
