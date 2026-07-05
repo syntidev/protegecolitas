@@ -34,9 +34,9 @@ function getCookie(header: string, name: string): string | null {
 }
 
 function csvEscape(value: unknown): string {
-  let s = value === null || value === undefined ? '' : String(value)
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  let s = value === null || value === undefined ? '' : String(value).replace(/\r?\n/g, ' ').replace(/\r/g, ' ')
+  if (/^[=+\-@\t]/.test(s)) s = `'${s}`
+  return `"${s.replace(/"/g, '""')}"`
 }
 
 export const GET: APIRoute = async ({ request, url }) => {
