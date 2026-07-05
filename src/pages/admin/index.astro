@@ -660,7 +660,7 @@ if (isAuth) {
       <div class="mod-hdr">
         <button class="btn-back" onclick="showHome()">← Inicio</button>
         <span class="mod-title">🐾 Publicadas ({publicadas.length})</span>
-        <span></span>
+        <a href="/api/export?status=all" download="mascotas-protegecolitas.csv" class="btn btn-verde">📥 Exportar Excel</a>
       </div>
       <div class="mod-body">
         {publicadas.length === 0
