@@ -49,13 +49,26 @@ function progColor(pct: number): string {
   return 'var(--reunido)'
 }
 
-function feedDate(iso: string | null): { day: string; mon: string } {
-  if (!iso) return { day: '--', mon: '---' }
-  const d = new Date(iso)
-  return {
-    day: d.getDate().toString().padStart(2, '0'),
-    mon: d.toLocaleDateString('es-VE', { month: 'short' }).toUpperCase().replace('.', ''),
-  }
+function feedDate(iso: string | null): string {
+  if (!iso) return ''
+  return new Date(iso).toLocaleDateString('es-VE', { day: 'numeric', month: 'short' }).replace('.', '')
+}
+
+// Los reportes sin nombre real llegan como "Desconocido", "Hembra (nombre desconocido)", etc.
+function petName(nombre: string | null): string | null {
+  return !nombre?.trim() || /desconocid|sin nombre/i.test(nombre) ? null : nombre.trim()
+}
+
+const listas = [
+  { id: 'perdidas', titulo: '¿La has visto?', tipo: 'perdido', chip: 'Perdido', mascotas: ultimasPerdidas ?? [] },
+  { id: 'encontradas', titulo: 'Encontradas', tipo: 'encontrado', chip: 'Encontrado', mascotas: ultimasEncontradas ?? [] },
+]
+
+const marcas: Record<string, string> = {
+  alerta: 'M12 4l9 16H3L12 4zM12 10v4M12 17h.01',
+  rescate: 'M12 21s-7-4.5-7-11a4 4 0 017-2.6A4 4 0 0119 10c0 6.5-7 11-7 11z',
+  buenas: 'M5 12.5l4.5 4.5L19 7.5',
+  info: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 8h.01',
 }
 ---
 <Base
@@ -63,17 +76,33 @@ function feedDate(iso: string | null): { day: string; mon: string } {
   description="Ayudamos a reunir mascotas perdidas con sus familias tras el terremoto en Venezuela. Reporta, busca y ayuda."
   ogTitle="Protege Colitas · Emergencia Animal Venezuela 2026"
 >
-  <!-- BANNER -->
-  {banner && (
-    <div class="site-banner">
-      <picture>
-        <source media="(min-width: 768px)" srcset={banner.imagen_desktop_url ?? banner.imagen_url} />
-        <img src={banner.imagen_url} alt={banner.texto ?? 'Aviso de emergencia'} />
-      </picture>
-    </div>
-  )}
-
   <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 class="hero-title" id="hero-title">Cada colita tiene familia.</h1>
+      <p class="hero-sub">Reportá y buscá mascotas perdidas tras el terremoto.<br />Juntos los reunimos.</p>
+      <div class="caminos">
+        <a href="/reportar?tipo=perdido" class="camino camino-perdido">
+          <span class="camino-icono" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4.5" r="1.8"/><circle cx="17.5" cy="7.5" r="1.8"/><circle cx="4.5" cy="9.5" r="1.8"/><path d="M8 14a4 4 0 017 0c2 2 3 3 3 4.5 0 2-2 2.5-3.5 2l-3-.5-3 .5C7 21 5 20.500 5 18.500 5 17 6 16 8 14z"/></svg>
+          </span>
+          <span class="camino-titulo">Perdí a mi mascota</span>
+          <span class="camino-sub">Reportá en segundos</span>
+          <span class="camino-btn">Reportar</span>
+        </a>
+        <a href="/reportar?tipo=encontrado" class="camino camino-encontrado">
+          <span class="camino-icono" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          </span>
+          <span class="camino-titulo">Encontré una mascota</span>
+          <span class="camino-sub">Ayudá a reunirla</span>
+          <span class="camino-btn">Reportar</span>
+        </a>
+      </div>
+      <form class="hero-search" action="/mascotas" method="get" role="search">
+        <input type="search" name="q" class="input-glass" placeholder="Buscar mascota por nombre o zona…" aria-label="Buscar mascota" />
+      </form>
+    </section>
+
     <!-- CONTADORES -->
     <section class="stats-bar" aria-label="Estadísticas">
       <div class="stats-inner">
@@ -82,7 +111,7 @@ function feedDate(iso: string | null): { day: string; mon: string } {
           <span class="stat-label">Total</span>
         </div>
         <div class="stat-item">
-          <span class="stat-num" style="color:var(--rojo)">{perdidas ?? 0}</span>
+          <span class="stat-num" style="color:var(--perdido)">{perdidas ?? 0}</span>
           <span class="stat-label">Perdidos</span>
         </div>
         <div class="stat-item">
@@ -91,7 +120,7 @@ function feedDate(iso: string | null): { day: string; mon: string } {
         </div>
         <div class="stat-item">
           <a href="/reunidos" class="stat-adopt-link">
-            <span class="stat-num" style="color:var(--verde)">{reunidas ?? 0}</span>
+            <span class="stat-num" style="color:var(--reunido)">{reunidas ?? 0}</span>
             <span class="stat-label">Reunidos</span>
           </a>
         </div>
@@ -101,99 +130,54 @@ function feedDate(iso: string | null): { day: string; mon: string } {
         </div>
         <div class="stat-item">
           <a href="/adoptar" class="stat-adopt-link">
-            <span class="stat-num" style="color:var(--verde)">{adopcion ?? 0}</span>
-            <span class="stat-label">En Adopción</span>
+            <span class="stat-num" style="color:var(--adopcion)">{adopcion ?? 0}</span>
+            <span class="stat-label">En adopción</span>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- HERO -->
-    <section class="hero" aria-labelledby="hero-title">
-      <h1 class="hero-title" id="hero-title">Cada colita tiene familia.</h1>
-      <p class="hero-sub">Reportá y buscá mascotas perdidas tras el terremoto.<br />Juntos los reunimos.</p>
-      <div class="hero-type-cards">
-        <a href="/reportar?tipo=perdido" class="type-card type-card-perdido">
-          <span class="type-card-icon" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><ellipse cx="10" cy="8" rx="4" ry="5" fill="var(--marron)" opacity="0.85"/><ellipse cx="22" cy="6" rx="4" ry="5" fill="var(--marron)" opacity="0.85"/><ellipse cx="33" cy="10" rx="3.5" ry="4.5" fill="var(--marron)" opacity="0.85"/><ellipse cx="5" cy="19" rx="3" ry="4" fill="var(--marron)" opacity="0.85"/><ellipse cx="19" cy="28" rx="11" ry="10" fill="var(--marron)"/></svg></span>
-          <span class="type-card-title">Perdí a mi mascota</span>
-          <span class="type-card-sub">Reportá en segundos</span>
-          <span class="type-card-btn">Reportar →</span>
-        </a>
-        <a href="/reportar?tipo=encontrado" class="type-card type-card-encontrado">
-          <span class="type-card-icon" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M20 4C14.477 4 10 8.477 10 14c0 8 10 22 10 22s10-14 10-22c0-5.523-4.477-10-10-10z" fill="var(--reunido)"/><circle cx="20" cy="14" r="4" fill="white"/></svg></span>
-          <span class="type-card-title">Encontré una mascota</span>
-          <span class="type-card-sub">Ayudá a reunirla</span>
-          <span class="type-card-btn">Reportar →</span>
-        </a>
-      </div>
-    </section>
+  {banner && (
+    <div class="site-banner">
+      <picture>
+        <source media="(min-width: 768px)" srcset={banner.imagen_desktop_url ?? banner.imagen_url} />
+        <img src={banner.imagen_url} alt={banner.texto ?? 'Aviso de emergencia'} />
+      </picture>
+    </div>
+  )}
 
-    <form class="hero-search" action="/mascotas" method="get" role="search">
-      <input type="search" name="q" class="input-glass" placeholder="Buscar mascota por nombre o zona…" aria-label="Buscar mascota" />
-    </form>
-
-    <!-- MASCOTAS PERDIDAS -->
-    {ultimasPerdidas && ultimasPerdidas.length > 0 && (
-      <section class="section section-white" aria-labelledby="perdidas-title">
+    {listas.map(l => l.mascotas.length > 0 && (
+      <section class="section" aria-labelledby={`${l.id}-title`}>
         <div class="section-inner">
           <div class="section-head">
-            <h2 class="section-title" id="perdidas-title">¿La has visto?</h2>
-            <a href="/mascotas?tipo=perdido" class="section-link">Ver todas →</a>
+            <h2 class="section-title" id={`${l.id}-title`}>{l.titulo}</h2>
+            <a href={`/mascotas?tipo=${l.tipo}`} class="section-link">Ver todas</a>
           </div>
-          <div class="mascotas-list">
-            {ultimasPerdidas.map(m => (
-              <a href={`/mascota/${m.id}`} class="pet-row">
-                <div class="pet-photo-wrap">
-                  {m.foto_url
-                    ? <img src={m.foto_url} alt={m.nombre ?? 'mascota'} class="pet-photo" loading="lazy" />
-                    : <div class="pet-emoji" aria-hidden="true">🐾</div>
-                  }
-                </div>
-                <div class="pet-info">
-                  <div class="pet-name">{m.nombre ?? 'Sin nombre'}</div>
-                  <div class="pet-meta">{m.especie} · {m.zona}</div>
-                </div>
-                <span class="pet-badge badge-perdido">Perdido</span>
-                <span class="pet-cta">Ver caso →</span>
-              </a>
-            ))}
-          </div>
+          <ul class="fichas">
+            {l.mascotas.map(m => {
+              const nombre = petName(m.nombre)
+              return (
+                <li>
+                  <a href={`/mascota/${m.id}`} class="ficha" aria-label={`Ver el caso de ${nombre ?? 'mascota sin nombre'}`}>
+                    <div class="ficha-foto">
+                      {m.foto_url && <img src={m.foto_url} alt="" loading="lazy" />}
+                      <span class={`badge-estado badge-${l.tipo}`}>{l.chip}</span>
+                    </div>
+                    <div class="ficha-info">
+                      <h3 class={`ficha-nombre${nombre ? '' : ' ficha-nombre--vacio'}`}>{nombre ?? 'Sin nombre'}</h3>
+                      <p class="ficha-meta">{m.especie}, {m.zona}</p>
+                    </div>
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       </section>
-    )}
-
-    <!-- MASCOTAS ENCONTRADAS -->
-    {ultimasEncontradas && ultimasEncontradas.length > 0 && (
-      <section class="section section-crema" aria-labelledby="encontradas-title">
-        <div class="section-inner">
-          <div class="section-head">
-            <h2 class="section-title" id="encontradas-title">Encontradas</h2>
-            <a href="/mascotas?tipo=encontrado" class="section-link">Ver todas →</a>
-          </div>
-          <div class="mascotas-list">
-            {ultimasEncontradas.map(m => (
-              <a href={`/mascota/${m.id}`} class="pet-row">
-                <div class="pet-photo-wrap">
-                  {m.foto_url
-                    ? <img src={m.foto_url} alt={m.nombre ?? 'mascota'} class="pet-photo" loading="lazy" />
-                    : <div class="pet-emoji" aria-hidden="true">🐾</div>
-                  }
-                </div>
-                <div class="pet-info">
-                  <div class="pet-name">{m.nombre ?? 'Sin nombre'}</div>
-                  <div class="pet-meta">{m.especie} · {m.zona}</div>
-                </div>
-                <span class="pet-badge badge-encontrado">Encontrado</span>
-                <span class="pet-cta">Ver caso →</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-    )}
+    ))}
 
     <!-- INSUMOS + VETS -->
-    <section class="section section-white" aria-label="Insumos y veterinarios">
+    <section class="section" aria-label="Insumos y veterinarios">
       <div class="section-inner">
         <div class="two-col">
 
@@ -201,7 +185,7 @@ function feedDate(iso: string | null): { day: string; mon: string } {
           <div>
             <div class="section-head">
               <h2 class="section-title">Insumos</h2>
-              <a href="/insumos" class="section-link">Ver todo →</a>
+              <a href="/insumos" class="section-link">Ver todo</a>
             </div>
             {necesidades && necesidades.length > 0
               ? (
@@ -219,7 +203,7 @@ function feedDate(iso: string | null): { day: string; mon: string } {
                           <span class="insumo-name">{n.item}</span>
                           <div class="insumo-right">
                             <span class="insumo-pct" style="color:var(--texto)">{pct}%</span>
-                            {waLink && <a href={waLink} class="insumo-link" target="_blank" rel="noopener noreferrer">Donar →</a>}
+                            {waLink && <a href={waLink} class="insumo-link" target="_blank" rel="noopener noreferrer">Donar</a>}
                           </div>
                         </div>
                         <div class="prog-bar">
@@ -230,7 +214,7 @@ function feedDate(iso: string | null): { day: string; mon: string } {
                   })}
                 </div>
               )
-              : <p style="font-size:14px;color:var(--gris)">Sin datos de insumos aún.</p>
+              : <p style="font-size:14px;color:var(--texto-suave)">Sin datos de insumos aún.</p>
             }
           </div>
 
@@ -238,7 +222,7 @@ function feedDate(iso: string | null): { day: string; mon: string } {
           <div>
             <div class="section-head">
               <h2 class="section-title">Veterinarios</h2>
-              <a href="/veterinarios" class="section-link">Ver todos →</a>
+              <a href="/veterinarios" class="section-link">Ver todos</a>
             </div>
             {vets && vets.length > 0
               ? (
@@ -262,7 +246,7 @@ function feedDate(iso: string | null): { day: string; mon: string } {
                   })}
                 </div>
               )
-              : <p style="font-size:14px;color:var(--gris)">Sin veterinarios registrados aún.</p>
+              : <p style="font-size:14px;color:var(--texto-suave)">Sin veterinarios registrados aún.</p>
             }
           </div>
 
@@ -272,28 +256,26 @@ function feedDate(iso: string | null): { day: string; mon: string } {
 
     <!-- NOTICIAS -->
     {feedItems && feedItems.length > 0 && (
-      <section class="section section-crema" aria-labelledby="feed-title">
+      <section class="section" aria-labelledby="feed-title">
         <div class="section-inner">
           <div class="section-head">
             <h2 class="section-title" id="feed-title">Actualizaciones</h2>
-            <a href="/noticias" class="section-link">Ver todo →</a>
+            <a href="/noticias" class="section-link">Ver todo</a>
           </div>
           <div class="feed-list">
             {feedItems.map(item => {
-              const { day, mon } = feedDate(item.published_at)
+              const tipo = item.tipo in marcas ? item.tipo : 'info'
               return (
                 <a href={`/noticia/${item.slug ?? item.id}`} class="feed-row">
-                  <div class="feed-date" aria-hidden="true">
-                    <div class="feed-day">{day}</div>
-                    <div class="feed-mon">{mon}</div>
-                  </div>
-                  {item.imagen_url && (
-                    <img src={item.imagen_url} alt="" class="feed-thumb" loading="lazy" aria-hidden="true" />
-                  )}
+                  <span class={`marca marca-${tipo}`} aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d={marcas[tipo]}/></svg>
+                  </span>
                   <div class="feed-content">
-                    <div class="feed-titulo">{item.titulo}</div>
-                    <div class="feed-cuerpo">{item.cuerpo}</div>
+                    <h3 class="feed-titulo">{item.titulo}</h3>
+                    <p class="feed-fecha">{feedDate(item.published_at)}</p>
+                    <p class="feed-cuerpo">{item.cuerpo}</p>
                   </div>
+                  {item.imagen_url && <img src={item.imagen_url} alt="" class="feed-thumb" loading="lazy" />}
                 </a>
               )
             })}
@@ -304,284 +286,132 @@ function feedDate(iso: string | null): { day: string; mon: string } {
   </main>
 </Base>
 
-<style is:global>
-  img { display: block; max-width: 100%; }
+<style>
   a { color: inherit; text-decoration: none; }
-  button { font-family: inherit; cursor: pointer; border: none; background: none; }
 
-  /* ── BANNER (contenido, no a sangre) ── */
-  .site-banner { max-width: 1100px; margin: 0 auto; padding: var(--s-4) var(--s-4) 0; }
-  .site-banner img { width: 100%; height: auto; border-radius: var(--r-tarjeta); }
-  .hero-search { display: none; }
-  @media (min-width: 1024px) { .hero-search { display: block; max-width: 420px; margin: var(--s-5) auto 0; } }
-
-  /* ── CONTADORES ── */
-  .stats-bar {
-    background: var(--crema); padding: 20px 16px;
-    border-bottom: 1px solid var(--border);
-  }
-  .stats-inner {
-    display: grid; grid-template-columns: repeat(3, 1fr); row-gap: var(--s-4);
-    max-width: 1100px; margin: 0 auto;
-  }
-  .stat-item {
-    flex: 1; min-width: 60px;
-    display: flex; flex-direction: column; align-items: center;
-    padding: 4px 6px; position: relative;
-  }
-  .stat-item:not(:nth-child(3n+1))::before {
-    content: ''; position: absolute; left: 0; top: 8px; bottom: 8px;
-    width: 1px; background: var(--border);
-  }
-  .stat-num {
-    font-family: var(--f-titulo); font-weight: 600; font-size: 28px;
-    line-height: 1; color: var(--marron);
-  }
-  .stat-label {
-    font-size: 14px; color: var(--texto-suave); margin-top: 4px;
-    text-align: center; white-space: nowrap;
-  }
-  .stat-adopt-link {
-    display: flex; flex-direction: column; align-items: center;
-    text-decoration: none; gap: 0;
-  }
-  .stat-adopt-link:hover .stat-num { opacity: 0.75; }
-
-  /* ── HERO ── */
-  .hero {
-    padding: 40px 16px 36px;
-    text-align: center; max-width: 520px; margin: 0 auto;
-  }
-  .hero-title {
-    font-family: var(--f-titulo); font-weight: 700;
-    font-size: clamp(28px, 7vw, 40px);
-    color: var(--marron); line-height: 1.15;
-    text-wrap: balance; margin-bottom: 12px;
-  }
-  .hero-sub {
-    font-size: 15px; color: var(--texto-suave); line-height: 1.55;
-    margin-bottom: 28px; text-wrap: pretty;
-  }
-  .hero-actions { display: flex; flex-direction: column; gap: 12px; }
-  .btn-hero {
-    display: flex; align-items: center; justify-content: center;
-    height: 52px; border-radius: 12px;
-    font-size: 16px; font-weight: 700; text-decoration: none;
-    transition: opacity .15s;
-  }
-  .btn-hero:active { opacity: .85; }
-  .btn-hero-primary { background: var(--marron); color: var(--blanco); }
-  .btn-hero-secondary {
-    background: var(--blanco); color: var(--marron);
-    border: 2px solid var(--marron);
-  }
-
-  /* ── HERO TYPE CARDS ── */
-  .hero-type-cards {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-    width: 100%;
-  }
-  .type-card {
-    display: flex; flex-direction: column; align-items: center;
-    padding: 20px 14px 16px; border-radius: 18px;
-    text-decoration: none; gap: 8px;
+  /* Hero y caminos */
+  .hero { max-width: 640px; margin: 0 auto; padding: var(--s-5) var(--s-4) var(--s-6); text-align: center; }
+  .hero-title { font-size: clamp(34px, 6vw, 52px); line-height: 1.05; color: var(--marron); margin-bottom: var(--s-3); }
+  .hero-sub { font-size: 16px; line-height: 1.5; color: var(--texto-suave); margin-bottom: var(--s-5); text-wrap: pretty; }
+  .caminos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+  .camino {
+    display: flex; flex-direction: column; align-items: center; gap: var(--s-2);
+    padding: var(--s-4) var(--s-3) var(--s-3);
+    background: var(--superficie); border-radius: var(--r-tarjeta); box-shadow: var(--e-tarjeta);
     -webkit-tap-highlight-color: transparent;
   }
-  .type-card:active { transform: scale(.97); }
-  .type-card-perdido {
-    background: var(--superficie);
-    border: 2px solid var(--amarillo);
-    box-shadow: var(--e-tarjeta);
-  }
-  .type-card-encontrado {
-    background: var(--encontrado-fondo);
-    border: 2px solid var(--verde);
-    box-shadow: var(--e-tarjeta);
-  }
-  .type-card-icon { font-size: 40px; line-height: 1; }
-  .type-card-title {
-    font-family: var(--f-titulo); font-weight: 700;
-    font-size: 16px; color: var(--marron);
-    text-align: center; line-height: 1.2; text-wrap: balance;
-  }
-  .type-card-sub {
-    font-size: 12px; color: var(--texto-suave);
-    text-align: center; line-height: 1.4;
-  }
-  .type-card-btn {
+  .camino-icono { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; }
+  .camino-perdido .camino-icono { background: var(--perdido-fondo); color: var(--perdido); }
+  .camino-encontrado .camino-icono { background: var(--reunido-fondo); color: var(--reunido); }
+  .camino-titulo { font-family: var(--f-titulo); font-weight: 600; font-size: 19px; line-height: 1.15; color: var(--marron); text-wrap: balance; }
+  .camino-sub { font-size: 13px; color: var(--texto-suave); }
+  .camino-btn {
     display: flex; align-items: center; justify-content: center;
-    width: 100%; min-height: 48px; border-radius: 12px;
-    font-family: var(--f-texto);
-    font-size: 14px; font-weight: 700; color: #fff;
-    margin-top: 6px; background: var(--marron);
+    width: 100%; min-height: var(--toque); margin-top: auto; border-radius: var(--r-pill);
+    background: var(--marron); color: var(--superficie); font-size: 14px; font-weight: 600;
   }
-  .type-card-encontrado .type-card-btn { background: var(--verde); }
+  .camino-encontrado .camino-btn { background: var(--reunido); }
+  .hero-search { display: none; }
 
-  /* ── SECTION WRAPPER ── */
-  .section { padding: 32px 16px; }
-  .section-crema { background: var(--crema); }
-  .section-white { background: var(--blanco); }
+  /* Contadores */
+  .stats-bar { padding: var(--s-5) var(--s-4); border-block: 1px solid var(--linea); }
+  .stats-inner { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: var(--s-4); max-width: 1100px; margin: 0 auto; }
+  .stat-item { display: flex; flex-direction: column; align-items: center; padding: var(--s-1) var(--s-1); }
+  .stat-item:not(:nth-child(3n+1)) { box-shadow: -1px 0 0 var(--linea); }
+  .stat-num { font-family: var(--f-titulo); font-weight: 600; font-size: 28px; line-height: 1; color: var(--marron); }
+  .stat-label { font-size: 14px; color: var(--texto-suave); margin-top: var(--s-1); text-align: center; }
+  .stat-adopt-link { display: flex; flex-direction: column; align-items: center; min-height: var(--toque); }
+
+  .site-banner { max-width: 1100px; margin: 0 auto; padding: var(--s-5) var(--s-4) 0; }
+  .site-banner img { width: 100%; height: auto; border-radius: var(--r-tarjeta); }
+
+  /* Secciones */
+  .section { padding: var(--s-6) var(--s-4) 0; }
+  .section:last-child { padding-bottom: var(--s-7); }
   .section-inner { max-width: 1100px; margin: 0 auto; }
-  .section-head {
-    display: flex; align-items: baseline; justify-content: space-between;
-    margin-bottom: 20px;
-  }
-  .section-title {
-    font-family: var(--f-titulo); font-weight: 700;
-    font-size: 22px; color: var(--marron);
-  }
+  .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); }
+  .section-title { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; color: var(--marron); }
   .section-link {
-    font-size: 13px; font-weight: 600; color: var(--marron);
-    text-decoration: none; border: 1.5px solid var(--marron);
-    padding: 5px 12px; border-radius: 20px;
-    transition: background 0.15s, color 0.15s;
-    white-space: nowrap;
+    display: inline-flex; align-items: center; min-height: var(--toque); padding: 0 var(--s-4);
+    border: 1.5px solid var(--marron); border-radius: var(--r-pill);
+    font-size: 14px; font-weight: 600; color: var(--marron); white-space: nowrap;
+    transition: background-color .15s;
   }
-  .section-link:hover { background: var(--marron); color: var(--blanco); }
+  .section-link:hover { background: var(--hundido); }
 
-  /* ── MASCOTAS LIST ── */
-  .mascotas-list { display: flex; flex-direction: column; }
-  .pet-row {
-    display: flex; align-items: center; gap: 12px;
-    padding: 14px 0; border-bottom: 1px solid var(--border);
-    text-decoration: none; color: inherit;
-    position: relative;
+  /* Fichas: carrusel en móvil, 3 columnas en escritorio */
+  .fichas {
+    list-style: none; display: flex; gap: var(--s-3);
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 0 calc(-1 * var(--s-4)); padding: var(--s-1) var(--s-4); scroll-padding-inline: var(--s-4);
   }
-  .pet-row:last-child { border-bottom: none; }
-  .pet-photo-wrap {
-    position: relative; flex-shrink: 0;
-    width: 64px; height: 64px;
+  .fichas::-webkit-scrollbar { display: none; }
+  .fichas li { flex: 0 0 72%; min-width: 0; scroll-snap-align: start; display: flex; }
+  .ficha {
+    display: flex; flex-direction: column; width: 100%; min-width: 0; padding: var(--s-2);
+    background: var(--superficie); border-radius: var(--r-tarjeta); box-shadow: var(--e-tarjeta);
   }
-  .pet-photo {
-    width: 64px; height: 64px; border-radius: 10px;
-    object-fit: cover; flex-shrink: 0;
-  }
-  .pet-emoji {
-    width: 64px; height: 64px; border-radius: 10px;
-    background: var(--crema); display: flex; align-items: center;
-    justify-content: center; font-size: 28px; flex-shrink: 0;
-  }
-  .pet-info { flex: 1; min-width: 0; }
-  .pet-name {
-    font-family: var(--f-titulo); font-weight: 600;
-    font-size: 15px; color: var(--marron);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .pet-meta { font-size: 13px; color: var(--texto-suave); margin-top: 2px; }
-  .pet-badge {
-    font-size: 10px; font-weight: 700; letter-spacing: .06em;
-    padding: 3px 8px; border-radius: 4px; text-transform: uppercase;
-    flex-shrink: 0;
-  }
-  .badge-perdido  { background: var(--perdido-fondo); color: var(--rojo); }
-  .badge-encontrado { background: var(--encontrado-fondo); color: var(--encontrado); }
-  .pet-cta {
-    font-size: 13px; font-weight: 600; color: var(--marron);
-    white-space: nowrap; flex-shrink: 0;
-  }
+  .ficha-foto { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-foto); overflow: hidden; background: var(--hundido); }
+  .ficha-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ficha-foto .badge-estado { position: absolute; top: var(--s-2); left: var(--s-2); }
+  .ficha-info { padding: var(--s-3) var(--s-1) var(--s-1); min-width: 0; }
+  .ficha-nombre, .ficha-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ficha-nombre { font-size: 19px; line-height: 1.25; color: var(--marron); }
+  .ficha-nombre--vacio { color: var(--texto-suave); }
+  .ficha-meta { font-size: 14px; color: var(--texto-suave); margin-top: 2px; }
 
-  /* ── INSUMOS ── */
-  .insumos-list { display: flex; flex-direction: column; gap: 16px; }
-  .insumo-item {}
-  .insumo-top {
-    display: flex; justify-content: space-between; align-items: baseline;
-    margin-bottom: 6px;
-  }
+  /* Insumos */
+  .two-col { display: grid; gap: var(--s-6); }
+  .two-col > div { min-width: 0; }
+  .insumos-list { display: flex; flex-direction: column; gap: var(--s-4); }
+  .insumo-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); margin-bottom: var(--s-2); }
   .insumo-name { font-size: 15px; font-weight: 600; color: var(--marron); }
-  .insumo-right { display: flex; align-items: center; gap: 10px; }
-  .insumo-pct { font-size: 13px; font-weight: 700; }
+  .insumo-right { display: flex; align-items: center; gap: var(--s-3); }
+  .insumo-pct { font-size: 14px; font-weight: 600; }
   .insumo-link {
-    font-size: 13px; font-weight: 600; color: var(--verde);
-    text-decoration: none;
+    display: inline-flex; align-items: center; min-height: var(--toque); padding: 0 var(--s-4);
+    border: 1.5px solid var(--marron); border-radius: var(--r-pill);
+    font-size: 14px; font-weight: 600; color: var(--marron);
   }
-  .insumo-link:hover { text-decoration: underline; }
-  .prog-bar { height: 6px; border-radius: 3px; background: var(--border); }
-  .prog-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+  .prog-bar { height: 8px; border-radius: var(--r-pill); background: var(--linea); overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: var(--r-pill); }
 
-  /* ── VETS ── */
-  .vets-list { display: flex; flex-direction: column; gap: 12px; }
-  .vet-row {
-    display: flex; align-items: center; gap: 12px;
-    padding: 14px; border-radius: 12px;
-    background: var(--crema); border: 1px solid var(--border);
-  }
-  .vet-avatar {
-    width: 40px; height: 40px; border-radius: 50%;
-    background: var(--marron); color: var(--blanco);
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--f-titulo); font-weight: 700; font-size: 15px;
-    flex-shrink: 0;
-  }
+  /* Veterinarios */
+  .vets-list { display: flex; flex-direction: column; gap: var(--s-3); }
+  .vet-row { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3); background: var(--superficie); border-radius: var(--r-tarjeta); box-shadow: var(--e-tarjeta); }
+  .vet-avatar { width: var(--toque); height: var(--toque); flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--hundido); color: var(--marron); font-weight: 600; font-size: 15px; }
   .vet-info { flex: 1; min-width: 0; }
-  .vet-name { font-size: 14px; font-weight: 700; color: var(--marron); }
-  .vet-zona { font-size: 13px; color: var(--texto-suave); }
-  .btn-vet-wa {
-    display: flex; align-items: center; justify-content: center;
-    width: 36px; height: 36px; border-radius: 8px;
-    background: var(--wa); color: #fff; flex-shrink: 0;
-  }
+  .vet-name { font-size: 15px; font-weight: 600; color: var(--marron); }
+  .vet-zona { font-size: 14px; color: var(--texto-suave); }
+  .btn-vet-wa { width: var(--toque); height: var(--toque); flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--wa); color: var(--superficie); }
 
-  /* ── NOTICIAS ── */
-  .feed-list { display: flex; flex-direction: column; gap: 0; }
-  .feed-row {
-    display: flex; gap: 16px; padding: 16px 0;
-    border-bottom: 1px solid var(--border); align-items: flex-start;
-    text-decoration: none; color: inherit; cursor: pointer;
-    transition: background 0.15s;
-  }
-  .feed-row:hover .feed-titulo { text-decoration: underline; }
+  /* Actualizaciones */
+  .feed-list { display: flex; flex-direction: column; }
+  .feed-row { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-4) 0; border-bottom: 1px solid var(--linea); }
   .feed-row:last-child { border-bottom: none; }
-  .feed-date {
-    flex-shrink: 0; text-align: center; min-width: 36px;
-  }
-  .feed-day {
-    font-family: var(--f-titulo); font-weight: 700;
-    font-size: 22px; color: var(--marron); line-height: 1;
-  }
-  .feed-mon {
-    font-size: 10px; font-weight: 700; color: var(--texto-suave);
-    text-transform: uppercase; letter-spacing: .05em;
-  }
-  .feed-content { flex: 1; min-width: 0; }
-  .feed-titulo {
-    font-size: 15px; font-weight: 600; color: var(--marron);
-    margin-bottom: 4px; line-height: 1.35;
-  }
-  .feed-cuerpo {
-    font-size: 13px; color: var(--texto-suave); line-height: 1.5;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .feed-thumb {
-    width: 60px; height: 60px; object-fit: cover;
-    border-radius: 8px; flex-shrink: 0; display: block; align-self: center;
-  }
+  .feed-row:hover .feed-titulo { text-decoration: underline; }
+  .marca { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--hundido); color: var(--marron); }
+  .marca-alerta { background: var(--perdido-fondo); color: var(--perdido); }
+  .marca-rescate { background: var(--encontrado-fondo); color: var(--encontrado); }
+  .marca-buenas { background: var(--reunido-fondo); color: var(--reunido); }
+  .feed-content { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .feed-titulo, .feed-cuerpo { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .feed-titulo { -webkit-line-clamp: 2; line-clamp: 2; font-family: var(--f-texto); font-size: 16px; letter-spacing: 0; line-height: 1.35; color: var(--marron); }
+  .feed-fecha { font-size: 13px; color: var(--texto-suave); margin: 2px 0 var(--s-1); }
+  .feed-cuerpo { -webkit-line-clamp: 3; line-clamp: 3; font-size: 14px; line-height: 1.5; color: var(--texto-suave); }
+  .feed-thumb { width: 64px; height: 64px; flex-shrink: 0; object-fit: cover; border-radius: var(--r-foto); }
 
-  /* ── DESKTOP ── */
+  @media (max-width: 359px) { .feed-thumb { width: 48px; height: 48px; } }
+
   @media (min-width: 768px) {
-    .site-header { height: 68px; padding: 0 32px; }
-    .header-search { display: block; }
-    .header-brand { font-size: 20px; }
-
+    .hero { padding-top: var(--s-7); }
+    .caminos { gap: var(--s-4); }
     .stats-inner { grid-template-columns: repeat(6, 1fr); }
-    .stat-item:not(:first-child)::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: var(--border); }
+    .stat-item:not(:first-child) { box-shadow: -1px 0 0 var(--linea); }
     .stat-num { font-size: 32px; }
-
-    .hero { padding: 56px 32px 48px; max-width: 600px; }
-    .hero-actions { flex-direction: row; justify-content: center; }
-    .btn-hero { width: 220px; }
-
-    .section { padding: 48px 32px; }
-
-    .mascotas-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
-    .pet-row { border-bottom: 1px solid var(--border); }
-
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-
-    .footer-inner { grid-template-columns: 1.5fr 1fr 1fr; }
+    .section { padding: var(--s-7) var(--s-6) 0; }
+    .fichas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); overflow: visible; margin: 0; padding: 0; }
+    .two-col { grid-template-columns: 1fr 1fr; }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .btn-hero { transition: none; }
-  }
+  @media (min-width: 1024px) { .hero-search { display: block; max-width: 420px; margin: var(--s-5) auto 0; } }
 </style>

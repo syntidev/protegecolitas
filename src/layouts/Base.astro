@@ -32,7 +32,10 @@ const nav = [
   { href: '/noticias',     label: 'Noticias', d: 'M4 3h16a1 1 0 011 1v16a1 1 0 01-1 1H4a1 1 0 01-1-1V4a1 1 0 011-1zM7 8h10M7 12h10M7 16h6' },
   { href: '/acopio',       label: 'Acopio',   d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4' },
 ]
-const reportar = { href: '/reportar', label: 'Reportar', d: 'M12 5v14M5 12h14' }
+const porRuta = (href: string) => nav.find(n => n.href === href)!
+const barra = [porRuta('/'), porRuta('/mascotas'), { href: '/reportar', label: 'Reportar', d: 'M12 5v14M5 12h14' }, porRuta('/reunidos')]
+const mas = ['/adoptar', '/veterinarios', '/insumos', '/noticias', '/acopio'].map(porRuta)
+const nombres: Record<string, string> = { '/veterinarios': 'Veterinarios' }
 ---
 <!DOCTYPE html>
 <html lang="es">
@@ -95,7 +98,6 @@ const reportar = { href: '/reportar', label: 'Reportar', d: 'M12 5v14M5 12h14' }
           <li><a href="/reportar">Reportar</a></li>
           <li><a href="/insumos">Insumos</a></li>
           <li><a href="/veterinarios">Veterinarios</a></li>
-          <li><a href="/admin">Admin</a></li>
         </ul>
       </nav>
       <div>
@@ -114,21 +116,37 @@ const reportar = { href: '/reportar', label: 'Reportar', d: 'M12 5v14M5 12h14' }
     </p>
   </footer>
 
-  <!-- Barra inferior: solo móvil/tablet, con desplazamiento horizontal -->
+  <!-- Barra inferior: 5 ítems fijos; «Más» abre una hoja sin JS -->
   <nav class="bottom-nav" aria-label="Secciones">
-    {[...nav, reportar].map(n => (
-      <a href={n.href} class={`bnav-item${active(n.href) ? ' bnav-on' : ''}`} aria-current={active(n.href) ? 'page' : undefined}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={n.d}/></svg>
+    {barra.map(n => (
+      <a href={n.href} class={`bnav-item${n.href === '/reportar' ? ' bnav-reportar' : ''}${active(n.href) ? ' bnav-on' : ''}`} aria-current={active(n.href) ? 'page' : undefined}>
+        <span class="bnav-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={n.d}/></svg></span>
         <span>{n.label}</span>
       </a>
     ))}
+    <details class="bnav-mas">
+      <summary class={`bnav-item${mas.some(n => active(n.href)) ? ' bnav-on' : ''}`}>
+        <span class="bnav-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></span>
+        <span>Más</span>
+      </summary>
+      <ul class="hoja">
+        {mas.map(n => (
+          <li>
+            <a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={n.d}/></svg>
+              {nombres[n.href] ?? n.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
   </nav>
 
 </body>
 </html>
 
 <style>
-  body { padding-top: 60px; padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  body { padding-top: 60px; padding-bottom: calc(73px + env(safe-area-inset-bottom, 0px)); }
 
   .skip-link {
     position: fixed; top: -120%; left: var(--s-4); z-index: 300;
@@ -181,24 +199,43 @@ const reportar = { href: '/reportar', label: 'Reportar', d: 'M12 5v14M5 12h14' }
   /* Barra inferior */
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
-    display: flex; overflow-x: auto; scrollbar-width: none;
+    display: flex;
     background: var(--superficie); border-top: 1px solid var(--linea);
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  .bottom-nav::-webkit-scrollbar { display: none; }
+  .bottom-nav > * { flex: 1 1 0; min-width: 0; }
   .bnav-item {
-    position: relative; flex: 1 0 auto; min-width: 72px; height: 64px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    padding: 0 var(--s-1) var(--s-1);
+    position: relative; height: 72px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+    padding-bottom: 10px;
     text-decoration: none; color: var(--texto-suave);
-    font-size: 13px; font-weight: 500; line-height: 1.1;
+    font-size: 13px; font-weight: 500; line-height: 1.2; white-space: nowrap;
     -webkit-tap-highlight-color: transparent; transition: color .15s;
   }
   .bnav-item:focus-visible { outline-offset: -3px; }
+  .bnav-icono { display: grid; place-items: center; min-height: 30px; }
+  .bnav-reportar { padding-bottom: 6px; color: var(--marron); font-weight: 600; }
+  .bnav-reportar .bnav-icono { width: 48px; height: 48px; border-radius: 50%; background: var(--amarillo); }
   .bnav-on { color: var(--marron); font-weight: 600; }
-  .bnav-on::after {
-    content: ''; position: absolute; bottom: 4px; left: 50%; margin-left: -2.5px;
+  .bnav-on:not(.bnav-reportar)::after {
+    content: ''; position: absolute; bottom: 3px; left: 50%; margin-left: -2.5px;
     width: 5px; height: 5px; border-radius: 50%; background: var(--amarillo);
+  }
+  summary.bnav-item { list-style: none; cursor: pointer; }
+  summary.bnav-item::-webkit-details-marker { display: none; }
+  /* El velo es parte del summary: tocarlo cierra la hoja */
+  .bnav-mas[open] summary::before {
+    content: ''; position: fixed; inset: 0 0 calc(73px + env(safe-area-inset-bottom, 0px)) 0; background: var(--velo);
+  }
+  .hoja {
+    position: fixed; left: 0; right: 0; bottom: calc(73px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 140px); overflow-y: auto;
+    list-style: none; padding: var(--s-2) var(--s-4);
+    background: var(--superficie); border-radius: var(--r-tarjeta) var(--r-tarjeta) 0 0; box-shadow: var(--e-tarjeta);
+  }
+  .hoja a {
+    display: flex; align-items: center; gap: var(--s-3); min-height: 48px;
+    color: var(--marron); font-weight: 500; text-decoration: none;
   }
 
   /* Pie */

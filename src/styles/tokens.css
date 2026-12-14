@@ -30,6 +30,7 @@
   --r-tarjeta: 16px;  --r-campo: 12px;  --r-pill: 999px;  --r-foto: 12px;
   --e-tarjeta: 0 0 0 1px var(--linea), 0 1px 2px rgba(61,28,2,.06);
   --toque: 44px;
+  --velo: rgba(61,28,2,.35);
   /* Espacio (base 4) */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
   /* Tipografía */

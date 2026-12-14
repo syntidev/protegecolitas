@@ -35,7 +35,7 @@ const typeConfig: Record<string, { label: string; accentColor: string; badgeBg: 
     {feedItems.map((item) => {
       const cfg = typeConfig[item.type] ?? typeConfig.found
       return (
-        <div class="carousel-item feed-card" style={`border-left: 3px solid ${cfg.accentColor}`}>
+        <div class="carousel-item feed-card">
           <p class="feed-time">{item.timeAgo}</p>
           <span class="feed-badge" style={`background: ${cfg.badgeBg}; color: ${cfg.badgeText}`}>
             {cfg.label}
@@ -57,7 +57,7 @@ const typeConfig: Record<string, { label: string; accentColor: string; badgeBg: 
     {feedItems.slice(0, 5).map((item) => {
       const cfg = typeConfig[item.type] ?? typeConfig.found
       return (
-        <div class="mobile-item" style={`border-left: 3px solid ${cfg.accentColor}`}>
+        <div class="mobile-item">
           <div class="mobile-item-body">
             <p class="feed-time">{item.timeAgo}</p>
             <p class="feed-desc">{item.description}</p>
