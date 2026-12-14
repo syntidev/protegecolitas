@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import FichaMascota from '../components/FichaMascota.astro'
 import { supabaseAdmin } from '../lib/supabase'
 
 const [
@@ -54,14 +55,9 @@ function feedDate(iso: string | null): string {
   return new Date(iso).toLocaleDateString('es-VE', { day: 'numeric', month: 'short' }).replace('.', '')
 }
 
-// Los reportes sin nombre real llegan como "Desconocido", "Hembra (nombre desconocido)", etc.
-function petName(nombre: string | null): string | null {
-  return !nombre?.trim() || /desconocid|sin nombre/i.test(nombre) ? null : nombre.trim()
-}
-
 const listas = [
-  { id: 'perdidas', titulo: '¿La has visto?', tipo: 'perdido', chip: 'Perdido', mascotas: ultimasPerdidas ?? [] },
-  { id: 'encontradas', titulo: 'Encontradas', tipo: 'encontrado', chip: 'Encontrado', mascotas: ultimasEncontradas ?? [] },
+  { id: 'perdidas', titulo: '¿La has visto?', tipo: 'perdido' as const, mascotas: ultimasPerdidas ?? [] },
+  { id: 'encontradas', titulo: 'Encontradas', tipo: 'encontrado' as const, mascotas: ultimasEncontradas ?? [] },
 ]
 
 const marcas: Record<string, string> = {
@@ -154,23 +150,9 @@ const marcas: Record<string, string> = {
             <a href={`/mascotas?tipo=${l.tipo}`} class="section-link">Ver todas</a>
           </div>
           <ul class="fichas">
-            {l.mascotas.map(m => {
-              const nombre = petName(m.nombre)
-              return (
-                <li>
-                  <a href={`/mascota/${m.id}`} class="ficha" aria-label={`Ver el caso de ${nombre ?? 'mascota sin nombre'}`}>
-                    <div class="ficha-foto">
-                      {m.foto_url && <img src={m.foto_url} alt="" loading="lazy" />}
-                      <span class={`badge-estado badge-${l.tipo}`}>{l.chip}</span>
-                    </div>
-                    <div class="ficha-info">
-                      <h3 class={`ficha-nombre${nombre ? '' : ' ficha-nombre--vacio'}`}>{nombre ?? 'Sin nombre'}</h3>
-                      <p class="ficha-meta">{m.especie}, {m.zona}</p>
-                    </div>
-                  </a>
-                </li>
-              )
-            })}
+            {l.mascotas.map(m => (
+              <li><FichaMascota id={m.id} nombre={m.nombre} especie={m.especie} zona={m.zona} foto={m.foto_url} estado={l.tipo} /></li>
+            ))}
           </ul>
         </div>
       </section>
@@ -347,19 +329,6 @@ const marcas: Record<string, string> = {
   }
   .fichas::-webkit-scrollbar { display: none; }
   .fichas li { flex: 0 0 72%; min-width: 0; scroll-snap-align: start; display: flex; }
-  .ficha {
-    display: flex; flex-direction: column; width: 100%; min-width: 0; padding: var(--s-2);
-    background: var(--superficie); border-radius: var(--r-tarjeta); box-shadow: var(--e-tarjeta);
-  }
-  .ficha-foto { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-foto); overflow: hidden; background: var(--hundido); }
-  .ficha-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .ficha-foto .badge-estado { position: absolute; top: var(--s-2); left: var(--s-2); }
-  .ficha-info { padding: var(--s-3) var(--s-1) var(--s-1); min-width: 0; }
-  .ficha-nombre, .ficha-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ficha-nombre { font-size: 19px; line-height: 1.25; color: var(--marron); }
-  .ficha-nombre--vacio { color: var(--texto-suave); }
-  .ficha-meta { font-size: 14px; color: var(--texto-suave); margin-top: 2px; }
-
   /* Insumos */
   .two-col { display: grid; gap: var(--s-6); }
   .two-col > div { min-width: 0; }

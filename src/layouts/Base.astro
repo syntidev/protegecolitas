@@ -112,7 +112,7 @@ const nombres: Record<string, string> = { '/veterinarios': 'Veterinarios' }
       </div>
     </div>
     <p class="footer-credit">
-      <a href="https://synti.dev" target="_blank" rel="noopener">Desarrollado por SyntiDev como servicio social · synti.dev</a>
+      <a href="https://synti.dev" target="_blank" rel="noopener">Desarrollado por SYNTIdev como servicio social · synti.dev</a>
     </p>
   </footer>
 
@@ -195,6 +195,9 @@ const nombres: Record<string, string> = { '/veterinarios': 'Veterinarios' }
     padding: 0 var(--s-5); min-height: var(--toque); border-radius: var(--r-pill);
     display: flex; align-items: center;
   }
+
+  /* En móvil «Reportar» queda solo en el centro de la barra inferior */
+  @media (max-width: 759px) { .top-cta { display: none; } }
 
   /* Barra inferior */
   .bottom-nav {
