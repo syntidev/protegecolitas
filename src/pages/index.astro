@@ -1,4 +1,5 @@
 ---
+import Base from '../layouts/Base.astro'
 import { supabaseAdmin } from '../lib/supabase'
 
 const [
@@ -43,9 +44,9 @@ function getInitials(nombre: string): string {
 }
 
 function progColor(pct: number): string {
-  if (pct < 30) return '#CC1F1F'
-  if (pct < 70) return '#F5A623'
-  return '#16A34A'
+  if (pct < 30) return 'var(--perdido)'
+  if (pct < 70) return 'var(--amarillo)'
+  return 'var(--reunido)'
 }
 
 function feedDate(iso: string | null): { day: string; mon: string } {
@@ -57,462 +58,11 @@ function feedDate(iso: string | null): { day: string; mon: string } {
   }
 }
 ---
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Protege Colitas — Centro de Emergencia Animal Venezuela</title>
-  <meta name="description" content="Ayudamos a reunir mascotas perdidas con sus familias tras el terremoto en Venezuela. Reporta, busca y ayuda." />
-  <meta property="og:title" content="Protege Colitas · Emergencia Animal Venezuela 2026" />
-  <meta property="og:description" content="Reporta mascotas perdidas o encontradas tras el terremoto. Juntos los reunimos." />
-  <meta property="og:image" content="https://protegecolitas.org/banner_mobile.png" />
-  <meta property="og:image:width" content="390" />
-  <meta property="og:image:height" content="200" />
-  <meta property="og:url" content="https://protegecolitas.org" />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://protegecolitas.org/banner_mobile.png" />
-  <link rel="icon" href="/favicon.ico" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --amarillo: #F5A623;
-      --marron:   #3D1C02;
-      --rojo:     #CC1F1F;
-      --verde:    #16A34A;
-      --crema:    #FDF8F0;
-      --blanco:   #FFFFFF;
-      --gris:     #6B7280;
-      --border:   #E8DDD0;
-    }
-
-    html { font-family: 'Inter', sans-serif; font-size: 16px; color: var(--marron); background: var(--blanco); }
-    body { min-height: 100dvh; }
-    img { display: block; max-width: 100%; }
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; cursor: pointer; border: none; background: none; }
-
-    /* ── HEADER ── */
-    .site-header {
-      position: sticky; top: 0; z-index: 50;
-      background: var(--blanco); border-bottom: 1px solid var(--border);
-      height: 60px;
-      display: flex; align-items: center;
-      padding: 0 16px; gap: 12px;
-    }
-    .header-logo {
-      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
-      text-decoration: none;
-    }
-    .header-logo img { width: 32px; height: 32px; border-radius: 6px; }
-    .header-brand {
-      font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 18px;
-      color: var(--marron); white-space: nowrap;
-    }
-    .header-search {
-      flex: 1; max-width: 320px; margin: 0 auto;
-      display: none;
-    }
-    .header-search input {
-      width: 100%; height: 36px; padding: 0 14px;
-      border: 1.5px solid var(--border); border-radius: 18px;
-      font-family: 'Inter', sans-serif; font-size: 14px; color: var(--marron);
-      background: var(--crema); outline: none;
-    }
-    .header-search input:focus { border-color: var(--amarillo); }
-    .header-nav-links { display: none; }
-    @media (min-width: 768px) {
-      .header-nav-links { display: flex; align-items: center; gap: 20px; }
-      .header-nav-links a { font-size: 14px; font-weight: 600; color: var(--marron); text-decoration: none; }
-      .header-nav-links a:hover { color: var(--amarillo); }
-      .header-nav-cta { background: var(--marron); color: white !important; padding: 8px 16px; border-radius: 8px; }
-      .header-nav-sep { color: #E5DDD0; font-size: 18px; margin: 0 4px; }
-      .header-icon { color: var(--marron); display: flex; align-items: center; transition: color 0.15s; }
-      .header-icon:hover { color: var(--amarillo); }
-    }
-    .header-badge {
-      margin-left: auto; display: flex; align-items: center; gap: 6px;
-      font-size: 11px; font-weight: 700; color: var(--rojo);
-      white-space: nowrap; flex-shrink: 0;
-    }
-    .badge-dot {
-      width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
-      animation: pulse 1.8s ease-in-out infinite;
-      flex-shrink: 0;
-    }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%       { opacity: .5; transform: scale(.75); }
-    }
-
-    /* ── BANNER ── */
-    .site-banner { width: 100%; display: block; }
-    .site-banner img { width: 100%; object-fit: cover; max-height: 220px; }
-
-    /* ── CONTADORES ── */
-    .stats-bar {
-      background: var(--crema); padding: 20px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .stats-inner {
-      display: flex; overflow-x: auto; gap: 0;
-      scrollbar-width: none; -ms-overflow-style: none;
-      max-width: 1100px; margin: 0 auto;
-    }
-    .stats-inner::-webkit-scrollbar { display: none; }
-    .stat-item {
-      flex: 1; min-width: 60px;
-      display: flex; flex-direction: column; align-items: center;
-      padding: 4px 6px; position: relative;
-    }
-    .stat-item + .stat-item::before {
-      content: ''; position: absolute; left: 0; top: 8px; bottom: 8px;
-      width: 1px; background: var(--border);
-    }
-    .stat-num {
-      font-family: 'Fredoka', sans-serif; font-weight: 800; font-size: 24px;
-      line-height: 1; color: var(--marron);
-    }
-    .stat-label {
-      font-size: 9px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: .04em; color: var(--gris); margin-top: 4px;
-      text-align: center; white-space: nowrap;
-    }
-    .stat-adopt-link {
-      display: flex; flex-direction: column; align-items: center;
-      text-decoration: none; gap: 0;
-    }
-    .stat-adopt-link:hover .stat-num { opacity: 0.75; }
-
-    /* ── HERO ── */
-    .hero {
-      background: var(--blanco); padding: 40px 16px 36px;
-      text-align: center; max-width: 520px; margin: 0 auto;
-    }
-    .hero-title {
-      font-family: 'Fredoka', sans-serif; font-weight: 700;
-      font-size: clamp(28px, 7vw, 40px);
-      color: var(--marron); line-height: 1.15;
-      text-wrap: balance; margin-bottom: 12px;
-    }
-    .hero-sub {
-      font-size: 15px; color: var(--gris); line-height: 1.55;
-      margin-bottom: 28px; text-wrap: pretty;
-    }
-    .hero-actions { display: flex; flex-direction: column; gap: 12px; }
-    .btn-hero {
-      display: flex; align-items: center; justify-content: center;
-      height: 52px; border-radius: 12px;
-      font-size: 16px; font-weight: 700; text-decoration: none;
-      transition: opacity .15s;
-    }
-    .btn-hero:active { opacity: .85; }
-    .btn-hero-primary { background: var(--marron); color: var(--blanco); }
-    .btn-hero-secondary {
-      background: var(--blanco); color: var(--marron);
-      border: 2px solid var(--marron);
-    }
-
-    /* ── HERO TYPE CARDS ── */
-    .hero-type-cards {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-      width: 100%;
-    }
-    .type-card {
-      display: flex; flex-direction: column; align-items: center;
-      padding: 20px 14px 16px; border-radius: 18px;
-      text-decoration: none; gap: 8px;
-      transition: transform .18s ease, box-shadow .18s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .type-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(61,28,2,0.10); }
-    .type-card:active { transform: scale(.97); }
-    .type-card-perdido {
-      background: #FFFAF5;
-      border: 2px solid #F5A623;
-      box-shadow: 0 4px 16px rgba(245,166,35,0.12);
-    }
-    .type-card-encontrado {
-      background: #F0FDF4;
-      border: 2px solid #16A34A;
-      box-shadow: 0 4px 16px rgba(22,163,74,0.12);
-    }
-    .type-card-icon { font-size: 40px; line-height: 1; }
-    .type-card-title {
-      font-family: 'Fredoka', sans-serif; font-weight: 700;
-      font-size: 16px; color: var(--marron);
-      text-align: center; line-height: 1.2; text-wrap: balance;
-    }
-    .type-card-sub {
-      font-size: 12px; color: var(--gris);
-      text-align: center; line-height: 1.4;
-    }
-    .type-card-btn {
-      display: flex; align-items: center; justify-content: center;
-      width: 100%; min-height: 48px; border-radius: 12px;
-      font-family: 'Inter', sans-serif;
-      font-size: 14px; font-weight: 700; color: #fff;
-      margin-top: 6px; background: var(--marron);
-    }
-    .type-card-encontrado .type-card-btn { background: var(--verde); }
-
-    /* ── SECTION WRAPPER ── */
-    .section { padding: 32px 16px; }
-    .section-crema { background: var(--crema); }
-    .section-white { background: var(--blanco); }
-    .section-inner { max-width: 1100px; margin: 0 auto; }
-    .section-head {
-      display: flex; align-items: baseline; justify-content: space-between;
-      margin-bottom: 20px;
-    }
-    .section-title {
-      font-family: 'Fredoka', sans-serif; font-weight: 700;
-      font-size: 22px; color: var(--marron);
-    }
-    .section-link {
-      font-size: 13px; font-weight: 600; color: var(--marron);
-      text-decoration: none; border: 1.5px solid var(--marron);
-      padding: 5px 12px; border-radius: 20px;
-      transition: background 0.15s, color 0.15s;
-      white-space: nowrap;
-    }
-    .section-link:hover { background: var(--marron); color: var(--blanco); }
-
-    /* ── MASCOTAS LIST ── */
-    .mascotas-list { display: flex; flex-direction: column; }
-    .pet-row {
-      display: flex; align-items: center; gap: 12px;
-      padding: 14px 0; border-bottom: 1px solid var(--border);
-      text-decoration: none; color: inherit;
-      position: relative;
-    }
-    .pet-row:last-child { border-bottom: none; }
-    .pet-photo-wrap {
-      position: relative; flex-shrink: 0;
-      width: 64px; height: 64px;
-    }
-    .pet-stripe {
-      position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-      border-radius: 2px 0 0 2px;
-    }
-    .pet-photo {
-      width: 64px; height: 64px; border-radius: 10px;
-      object-fit: cover; flex-shrink: 0;
-    }
-    .pet-emoji {
-      width: 64px; height: 64px; border-radius: 10px;
-      background: var(--crema); display: flex; align-items: center;
-      justify-content: center; font-size: 28px; flex-shrink: 0;
-    }
-    .pet-info { flex: 1; min-width: 0; }
-    .pet-name {
-      font-family: 'Fredoka', sans-serif; font-weight: 600;
-      font-size: 15px; color: var(--marron);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .pet-meta { font-size: 13px; color: var(--gris); margin-top: 2px; }
-    .pet-badge {
-      font-size: 10px; font-weight: 700; letter-spacing: .06em;
-      padding: 3px 8px; border-radius: 4px; text-transform: uppercase;
-      flex-shrink: 0;
-    }
-    .badge-perdido  { background: #fef2f2; color: var(--rojo); }
-    .badge-encontrado { background: #f0fdf4; color: var(--verde); }
-    .pet-cta {
-      font-size: 13px; font-weight: 600; color: var(--marron);
-      white-space: nowrap; flex-shrink: 0;
-    }
-
-    /* ── INSUMOS ── */
-    .insumos-list { display: flex; flex-direction: column; gap: 16px; }
-    .insumo-item {}
-    .insumo-top {
-      display: flex; justify-content: space-between; align-items: baseline;
-      margin-bottom: 6px;
-    }
-    .insumo-name { font-size: 15px; font-weight: 600; color: var(--marron); }
-    .insumo-right { display: flex; align-items: center; gap: 10px; }
-    .insumo-pct { font-size: 13px; font-weight: 700; }
-    .insumo-link {
-      font-size: 13px; font-weight: 600; color: var(--verde);
-      text-decoration: none;
-    }
-    .insumo-link:hover { text-decoration: underline; }
-    .prog-bar { height: 6px; border-radius: 3px; background: var(--border); }
-    .prog-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
-
-    /* ── VETS ── */
-    .vets-list { display: flex; flex-direction: column; gap: 12px; }
-    .vet-row {
-      display: flex; align-items: center; gap: 12px;
-      padding: 14px; border-radius: 12px;
-      background: var(--crema); border: 1px solid var(--border);
-    }
-    .vet-avatar {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--marron); color: var(--blanco);
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 15px;
-      flex-shrink: 0;
-    }
-    .vet-info { flex: 1; min-width: 0; }
-    .vet-name { font-size: 14px; font-weight: 700; color: var(--marron); }
-    .vet-zona { font-size: 13px; color: var(--gris); }
-    .btn-vet-wa {
-      display: flex; align-items: center; justify-content: center;
-      width: 36px; height: 36px; border-radius: 8px;
-      background: #25D366; color: #fff; flex-shrink: 0;
-    }
-
-    /* ── NOTICIAS ── */
-    .feed-list { display: flex; flex-direction: column; gap: 0; }
-    .feed-row {
-      display: flex; gap: 16px; padding: 16px 0;
-      border-bottom: 1px solid var(--border); align-items: flex-start;
-      text-decoration: none; color: inherit; cursor: pointer;
-      transition: background 0.15s;
-    }
-    .feed-row:hover .feed-titulo { color: var(--amarillo); }
-    .feed-row:last-child { border-bottom: none; }
-    .feed-date {
-      flex-shrink: 0; text-align: center; min-width: 36px;
-    }
-    .feed-day {
-      font-family: 'Fredoka', sans-serif; font-weight: 700;
-      font-size: 22px; color: var(--amarillo); line-height: 1;
-    }
-    .feed-mon {
-      font-size: 10px; font-weight: 700; color: var(--gris);
-      text-transform: uppercase; letter-spacing: .05em;
-    }
-    .feed-content { flex: 1; min-width: 0; }
-    .feed-titulo {
-      font-size: 15px; font-weight: 600; color: var(--marron);
-      margin-bottom: 4px; line-height: 1.35;
-    }
-    .feed-cuerpo {
-      font-size: 13px; color: var(--gris); line-height: 1.5;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .feed-thumb {
-      width: 60px; height: 60px; object-fit: cover;
-      border-radius: 8px; flex-shrink: 0; display: block; align-self: center;
-    }
-
-    /* ── FOOTER ── */
-    .site-footer {
-      background: var(--marron); color: rgba(255,255,255,.85);
-      padding: 40px 16px 32px;
-    }
-    .footer-inner {
-      max-width: 1100px; margin: 0 auto;
-      display: grid; grid-template-columns: 1fr;
-      gap: 32px;
-    }
-    .footer-brand-logo {
-      display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
-    }
-    .footer-brand-logo img { width: 32px; height: 32px; border-radius: 6px; }
-    .footer-brand-name {
-      font-family: 'Fredoka', sans-serif; font-weight: 700;
-      font-size: 18px; color: #fff;
-    }
-    .footer-tagline { font-size: 13px; color: rgba(255,255,255,.6); line-height: 1.5; }
-    .footer-col-title {
-      font-size: 12px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: .08em; color: rgba(255,255,255,.45); margin-bottom: 12px;
-    }
-    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .footer-links a {
-      font-size: 14px; color: rgba(255,255,255,.75);
-      text-decoration: none; transition: color .15s;
-    }
-    .footer-links a:hover { color: #fff; }
-    .footer-contact-item {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 14px; color: rgba(255,255,255,.75); margin-bottom: 8px;
-    }
-    .footer-contact-item a { color: rgba(255,255,255,.75); }
-    .footer-contact-item a:hover { color: #fff; }
-    .footer-redes {
-      display: flex; justify-content: center; gap: 20px;
-      padding: 16px 0 8px; border-top: 1px solid rgba(255,255,255,0.1);
-    }
-    .footer-redes a { color: rgba(255,255,255,0.7); transition: color 0.15s; }
-    .footer-redes a:hover { color: #F5A623; }
-    .footer-bottom { padding-bottom: 80px;
-      max-width: 1100px; margin: 28px auto 0;
-      padding-top: 20px; border-top: 1px solid rgba(255,255,255,.12);
-      font-size: 12px; color: rgba(255,255,255,.4); text-align: center;
-    }
-    .footer-bottom a { color: rgba(255,255,255,.55); }
-    .footer-bottom a:hover { color: #fff; }
-
-    /* ── BOTTOM NAV (mobile only) ── */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: var(--marron); height: 60px;
-      display: flex; align-items: stretch; flex-wrap: nowrap;
-      overflow-x: auto; scrollbar-width: none;
-      border-top: 1px solid rgba(255,255,255,.1);
-    }
-    .bottom-nav::-webkit-scrollbar { display: none; }
-    .nav-tab {
-      flex: 0 0 auto; min-width: 64px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 3px;
-      text-decoration: none; color: rgba(255,255,255,.55);
-      font-size: 10px; font-weight: 600; transition: color .15s;
-      -webkit-tap-highlight-color: transparent; padding: 6px 4px 8px;
-    }
-    .nav-tab:hover, .nav-tab.active { color: #fff; }
-    .nav-tab svg { flex-shrink: 0; }
-    .nav-tab-reportar { color: var(--amarillo); font-weight: 700; }
-    .nav-tab-reportar:hover, .nav-tab-reportar.active { color: var(--amarillo); opacity: .85; }
-
-    /* ── MAIN PADDING FOR BOTTOM NAV ── */
-    main { padding-bottom: 72px; }
-
-    /* ── DESKTOP ── */
-    @media (min-width: 768px) {
-      .site-header { height: 68px; padding: 0 32px; }
-      .header-search { display: block; }
-      .header-brand { font-size: 20px; }
-
-      main { padding-bottom: 0; }
-      .bottom-nav { display: none; }
-
-      .stats-inner { gap: 0; }
-      .stat-num { font-size: 32px; }
-
-      .hero { padding: 56px 32px 48px; max-width: 600px; }
-      .hero-actions { flex-direction: row; justify-content: center; }
-      .btn-hero { width: 220px; }
-
-      .section { padding: 48px 32px; }
-
-      .mascotas-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
-      .pet-row { border-bottom: 1px solid var(--border); }
-
-      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-
-      .footer-inner { grid-template-columns: 1.5fr 1fr 1fr; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .badge-dot { animation: none; }
-      .btn-hero, .nav-tab, .nav-tab-center-btn { transition: none; }
-    }
-  </style>
-<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bdc12cd3439647ad970370f044e3ba0b"}'></script><!-- End Cloudflare Web Analytics -->
-</head>
-<body>
-
+<Base
+  title="Protege Colitas — Centro de Emergencia Animal Venezuela"
+  description="Ayudamos a reunir mascotas perdidas con sus familias tras el terremoto en Venezuela. Reporta, busca y ayuda."
+  ogTitle="Protege Colitas · Emergencia Animal Venezuela 2026"
+>
   <!-- BANNER -->
   {banner && (
     <div class="site-banner">
@@ -522,45 +72,6 @@ function feedDate(iso: string | null): { day: string; mon: string } {
       </picture>
     </div>
   )}
-
-  <!-- HEADER -->
-  <header class="site-header">
-    <a href="/" class="header-logo">
-      <img src="/logo.png" alt="Protege Colitas" width="32" height="32" />
-      <span class="header-brand">Protege Colitas</span>
-    </a>
-    <form class="header-search" action="/mascotas" method="get" role="search">
-      <input type="search" name="q" placeholder="Buscar mascota por nombre o zona…" aria-label="Buscar mascota" />
-    </form>
-    <nav class="header-nav-links">
-      <a href="/" aria-current="page">Inicio</a>
-      <a href="/mascotas">Mascotas</a>
-      <a href="/adoptar">Adoptar</a>
-      <a href="/reunidos">Reunidos</a>
-      <a href="/veterinarios">Vets</a>
-      <a href="/insumos">Insumos</a>
-      <a href="/noticias">Noticias</a>
-      <a href="/acopio">Acopio</a>
-      <a href="/reportar" class="header-nav-cta">Reportar</a>
-      <span class="header-nav-sep">|</span>
-      <a href="https://wa.me/5804222494136" target="_blank" class="header-icon" aria-label="WhatsApp">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.119.553 4.107 1.516 5.836L.057 23.447a.5.5 0 00.611.612l5.638-1.471A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.666-.5-5.197-1.373l-.371-.22-3.847 1.003 1.022-3.737-.242-.384A9.942 9.942 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
-      </a>
-      <a href="https://twitter.com/ProtegeColitas" target="_blank" class="header-icon" aria-label="X / Twitter">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-      </a>
-      <a href="https://instagram.com/protegecolitas" target="_blank" class="header-icon" aria-label="Instagram">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-      </a>
-      <a href="https://facebook.com/ProtegeColitas" target="_blank" class="header-icon" aria-label="Facebook">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-      </a>
-    </nav>
-    <div class="header-badge" role="status" aria-live="polite">
-      <span class="badge-dot" aria-hidden="true"></span>
-      EMERGENCIA ACTIVA
-    </div>
-  </header>
 
   <main>
     <!-- CONTADORES -->
@@ -575,13 +86,13 @@ function feedDate(iso: string | null): { day: string; mon: string } {
           <span class="stat-label">Perdidos</span>
         </div>
         <div class="stat-item">
-          <span class="stat-num" style="color:var(--amarillo)">{encontradas ?? 0}</span>
+          <span class="stat-num" style="color:var(--encontrado)">{encontradas ?? 0}</span>
           <span class="stat-label">Hallados</span>
         </div>
         <div class="stat-item">
           <a href="/reunidos" class="stat-adopt-link">
             <span class="stat-num" style="color:var(--verde)">{reunidas ?? 0}</span>
-            <span class="stat-label">Reunidos 🎉</span>
+            <span class="stat-label">Reunidos</span>
           </a>
         </div>
         <div class="stat-item">
@@ -603,19 +114,23 @@ function feedDate(iso: string | null): { day: string; mon: string } {
       <p class="hero-sub">Reportá y buscá mascotas perdidas tras el terremoto.<br />Juntos los reunimos.</p>
       <div class="hero-type-cards">
         <a href="/reportar?tipo=perdido" class="type-card type-card-perdido">
-          <span class="type-card-icon" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><ellipse cx="10" cy="8" rx="4" ry="5" fill="#3D1C02" opacity="0.85"/><ellipse cx="22" cy="6" rx="4" ry="5" fill="#3D1C02" opacity="0.85"/><ellipse cx="33" cy="10" rx="3.5" ry="4.5" fill="#3D1C02" opacity="0.85"/><ellipse cx="5" cy="19" rx="3" ry="4" fill="#3D1C02" opacity="0.85"/><ellipse cx="19" cy="28" rx="11" ry="10" fill="#3D1C02"/></svg></span>
+          <span class="type-card-icon" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><ellipse cx="10" cy="8" rx="4" ry="5" fill="var(--marron)" opacity="0.85"/><ellipse cx="22" cy="6" rx="4" ry="5" fill="var(--marron)" opacity="0.85"/><ellipse cx="33" cy="10" rx="3.5" ry="4.5" fill="var(--marron)" opacity="0.85"/><ellipse cx="5" cy="19" rx="3" ry="4" fill="var(--marron)" opacity="0.85"/><ellipse cx="19" cy="28" rx="11" ry="10" fill="var(--marron)"/></svg></span>
           <span class="type-card-title">Perdí a mi mascota</span>
           <span class="type-card-sub">Reportá en segundos</span>
           <span class="type-card-btn">Reportar →</span>
         </a>
         <a href="/reportar?tipo=encontrado" class="type-card type-card-encontrado">
-          <span class="type-card-icon" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M20 4C14.477 4 10 8.477 10 14c0 8 10 22 10 22s10-14 10-22c0-5.523-4.477-10-10-10z" fill="#16A34A"/><circle cx="20" cy="14" r="4" fill="white"/></svg></span>
+          <span class="type-card-icon" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M20 4C14.477 4 10 8.477 10 14c0 8 10 22 10 22s10-14 10-22c0-5.523-4.477-10-10-10z" fill="var(--reunido)"/><circle cx="20" cy="14" r="4" fill="white"/></svg></span>
           <span class="type-card-title">Encontré una mascota</span>
           <span class="type-card-sub">Ayudá a reunirla</span>
           <span class="type-card-btn">Reportar →</span>
         </a>
       </div>
     </section>
+
+    <form class="hero-search" action="/mascotas" method="get" role="search">
+      <input type="search" name="q" class="input-glass" placeholder="Buscar mascota por nombre o zona…" aria-label="Buscar mascota" />
+    </form>
 
     <!-- MASCOTAS PERDIDAS -->
     {ultimasPerdidas && ultimasPerdidas.length > 0 && (
@@ -629,7 +144,6 @@ function feedDate(iso: string | null): { day: string; mon: string } {
             {ultimasPerdidas.map(m => (
               <a href={`/mascota/${m.id}`} class="pet-row">
                 <div class="pet-photo-wrap">
-                  <span class="pet-stripe" style="background:var(--rojo)" aria-hidden="true"></span>
                   {m.foto_url
                     ? <img src={m.foto_url} alt={m.nombre ?? 'mascota'} class="pet-photo" loading="lazy" />
                     : <div class="pet-emoji" aria-hidden="true">🐾</div>
@@ -660,7 +174,6 @@ function feedDate(iso: string | null): { day: string; mon: string } {
             {ultimasEncontradas.map(m => (
               <a href={`/mascota/${m.id}`} class="pet-row">
                 <div class="pet-photo-wrap">
-                  <span class="pet-stripe" style="background:var(--verde)" aria-hidden="true"></span>
                   {m.foto_url
                     ? <img src={m.foto_url} alt={m.nombre ?? 'mascota'} class="pet-photo" loading="lazy" />
                     : <div class="pet-emoji" aria-hidden="true">🐾</div>
@@ -705,7 +218,7 @@ function feedDate(iso: string | null): { day: string; mon: string } {
                         <div class="insumo-top">
                           <span class="insumo-name">{n.item}</span>
                           <div class="insumo-right">
-                            <span class="insumo-pct" style={`color:${color}`}>{pct}%</span>
+                            <span class="insumo-pct" style="color:var(--texto)">{pct}%</span>
                             {waLink && <a href={waLink} class="insumo-link" target="_blank" rel="noopener noreferrer">Donar →</a>}
                           </div>
                         </div>
@@ -789,95 +302,286 @@ function feedDate(iso: string | null): { day: string; mon: string } {
       </section>
     )}
   </main>
+</Base>
 
-  <!-- FOOTER -->
-  <footer class="site-footer" role="contentinfo">
-    <div class="footer-inner">
-      <div>
-        <div class="footer-brand-logo">
-          <img src="/logo.png" alt="Protege Colitas" width="32" height="32" />
-          <span class="footer-brand-name">Protege Colitas</span>
-        </div>
-        <p class="footer-tagline">Centro de Emergencia Animal<br />Venezuela 2026</p>
-      </div>
-      <div>
-        <div class="footer-col-title">Secciones</div>
-        <ul class="footer-links">
-          <li><a href="/mascotas">Mascotas</a></li>
-          <li><a href="/reportar">Reportar</a></li>
-          <li><a href="/insumos">Insumos</a></li>
-          <li><a href="/veterinarios">Veterinarios</a></li>
-          <li><a href="/admin">Admin</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-title">Contacto Rita</div>
-        <div class="footer-contact-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.119.553 4.107 1.516 5.836L.057 23.447a.5.5 0 00.611.612l5.638-1.471A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.666-.5-5.197-1.373l-.371-.22-3.847 1.003 1.022-3.737-.242-.384A9.942 9.942 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
-          <a href="https://wa.me/584222494136" target="_blank" rel="noopener noreferrer">04222494136</a>
-        </div>
-        <div class="footer-contact-item">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          <a href="mailto:protegecolitas@gmail.com">protegecolitas@gmail.com</a>
-        </div>
-      </div>
-    </div>
-    
-      <div class="footer-redes">
-        <a href="https://twitter.com/ProtegeColitas" target="_blank" rel="noopener" aria-label="Twitter">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        </a>
-        <a href="https://instagram.com/protegecolitas" target="_blank" rel="noopener" aria-label="Instagram">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-        </a>
-        <a href="https://facebook.com/ProtegeColitas" target="_blank" rel="noopener" aria-label="Facebook">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-        </a>
-      </div>
-    <div class="footer-bottom">
-      Desarrollado por <a href="https://syntiweb.com" target="_blank" rel="noopener noreferrer">SYNTIdev</a> como servicio social · syntiweb.com
-    </div>
-  </footer>
+<style is:global>
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
 
-  <!-- BOTTOM NAV (mobile) — scroll horizontal con los 8 enlaces -->
-  <nav class="bottom-nav" aria-label="Navegación principal">
-    <a href="/" class="nav-tab active" aria-current="page">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      Inicio
-    </a>
-    <a href="/mascotas" class="nav-tab">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      Mascotas
-    </a>
-    <a href="/adoptar" class="nav-tab">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-      Adoptar
-    </a>
-    <a href="/reunidos" class="nav-tab">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      Reunidos
-    </a>
-    <a href="/veterinarios" class="nav-tab">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-      Vets
-    </a>
-    <a href="/insumos" class="nav-tab">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      Insumos
-    </a>
-    <a href="/noticias" class="nav-tab">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="13" y2="16"/></svg>
-      Noticias
-    </a>
-    <a href="/acopio" class="nav-tab">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
-      Acopio
-    </a>
-    <a href="/reportar" class="nav-tab nav-tab-reportar">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Reportar
-    </a>
-  </nav>
+  /* ── BANNER (contenido, no a sangre) ── */
+  .site-banner { max-width: 1100px; margin: 0 auto; padding: var(--s-4) var(--s-4) 0; }
+  .site-banner img { width: 100%; height: auto; border-radius: var(--r-tarjeta); }
+  .hero-search { display: none; }
+  @media (min-width: 1024px) { .hero-search { display: block; max-width: 420px; margin: var(--s-5) auto 0; } }
 
-</body>
-</html>
+  /* ── CONTADORES ── */
+  .stats-bar {
+    background: var(--crema); padding: 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stats-inner {
+    display: grid; grid-template-columns: repeat(3, 1fr); row-gap: var(--s-4);
+    max-width: 1100px; margin: 0 auto;
+  }
+  .stat-item {
+    flex: 1; min-width: 60px;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 4px 6px; position: relative;
+  }
+  .stat-item:not(:nth-child(3n+1))::before {
+    content: ''; position: absolute; left: 0; top: 8px; bottom: 8px;
+    width: 1px; background: var(--border);
+  }
+  .stat-num {
+    font-family: var(--f-titulo); font-weight: 600; font-size: 28px;
+    line-height: 1; color: var(--marron);
+  }
+  .stat-label {
+    font-size: 14px; color: var(--texto-suave); margin-top: 4px;
+    text-align: center; white-space: nowrap;
+  }
+  .stat-adopt-link {
+    display: flex; flex-direction: column; align-items: center;
+    text-decoration: none; gap: 0;
+  }
+  .stat-adopt-link:hover .stat-num { opacity: 0.75; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 40px 16px 36px;
+    text-align: center; max-width: 520px; margin: 0 auto;
+  }
+  .hero-title {
+    font-family: var(--f-titulo); font-weight: 700;
+    font-size: clamp(28px, 7vw, 40px);
+    color: var(--marron); line-height: 1.15;
+    text-wrap: balance; margin-bottom: 12px;
+  }
+  .hero-sub {
+    font-size: 15px; color: var(--texto-suave); line-height: 1.55;
+    margin-bottom: 28px; text-wrap: pretty;
+  }
+  .hero-actions { display: flex; flex-direction: column; gap: 12px; }
+  .btn-hero {
+    display: flex; align-items: center; justify-content: center;
+    height: 52px; border-radius: 12px;
+    font-size: 16px; font-weight: 700; text-decoration: none;
+    transition: opacity .15s;
+  }
+  .btn-hero:active { opacity: .85; }
+  .btn-hero-primary { background: var(--marron); color: var(--blanco); }
+  .btn-hero-secondary {
+    background: var(--blanco); color: var(--marron);
+    border: 2px solid var(--marron);
+  }
+
+  /* ── HERO TYPE CARDS ── */
+  .hero-type-cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    width: 100%;
+  }
+  .type-card {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 14px 16px; border-radius: 18px;
+    text-decoration: none; gap: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .type-card:active { transform: scale(.97); }
+  .type-card-perdido {
+    background: var(--superficie);
+    border: 2px solid var(--amarillo);
+    box-shadow: var(--e-tarjeta);
+  }
+  .type-card-encontrado {
+    background: var(--encontrado-fondo);
+    border: 2px solid var(--verde);
+    box-shadow: var(--e-tarjeta);
+  }
+  .type-card-icon { font-size: 40px; line-height: 1; }
+  .type-card-title {
+    font-family: var(--f-titulo); font-weight: 700;
+    font-size: 16px; color: var(--marron);
+    text-align: center; line-height: 1.2; text-wrap: balance;
+  }
+  .type-card-sub {
+    font-size: 12px; color: var(--texto-suave);
+    text-align: center; line-height: 1.4;
+  }
+  .type-card-btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 48px; border-radius: 12px;
+    font-family: var(--f-texto);
+    font-size: 14px; font-weight: 700; color: #fff;
+    margin-top: 6px; background: var(--marron);
+  }
+  .type-card-encontrado .type-card-btn { background: var(--verde); }
+
+  /* ── SECTION WRAPPER ── */
+  .section { padding: 32px 16px; }
+  .section-crema { background: var(--crema); }
+  .section-white { background: var(--blanco); }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-family: var(--f-titulo); font-weight: 700;
+    font-size: 22px; color: var(--marron);
+  }
+  .section-link {
+    font-size: 13px; font-weight: 600; color: var(--marron);
+    text-decoration: none; border: 1.5px solid var(--marron);
+    padding: 5px 12px; border-radius: 20px;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .section-link:hover { background: var(--marron); color: var(--blanco); }
+
+  /* ── MASCOTAS LIST ── */
+  .mascotas-list { display: flex; flex-direction: column; }
+  .pet-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+    text-decoration: none; color: inherit;
+    position: relative;
+  }
+  .pet-row:last-child { border-bottom: none; }
+  .pet-photo-wrap {
+    position: relative; flex-shrink: 0;
+    width: 64px; height: 64px;
+  }
+  .pet-photo {
+    width: 64px; height: 64px; border-radius: 10px;
+    object-fit: cover; flex-shrink: 0;
+  }
+  .pet-emoji {
+    width: 64px; height: 64px; border-radius: 10px;
+    background: var(--crema); display: flex; align-items: center;
+    justify-content: center; font-size: 28px; flex-shrink: 0;
+  }
+  .pet-info { flex: 1; min-width: 0; }
+  .pet-name {
+    font-family: var(--f-titulo); font-weight: 600;
+    font-size: 15px; color: var(--marron);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pet-meta { font-size: 13px; color: var(--texto-suave); margin-top: 2px; }
+  .pet-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: .06em;
+    padding: 3px 8px; border-radius: 4px; text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .badge-perdido  { background: var(--perdido-fondo); color: var(--rojo); }
+  .badge-encontrado { background: var(--encontrado-fondo); color: var(--encontrado); }
+  .pet-cta {
+    font-size: 13px; font-weight: 600; color: var(--marron);
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* ── INSUMOS ── */
+  .insumos-list { display: flex; flex-direction: column; gap: 16px; }
+  .insumo-item {}
+  .insumo-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .insumo-name { font-size: 15px; font-weight: 600; color: var(--marron); }
+  .insumo-right { display: flex; align-items: center; gap: 10px; }
+  .insumo-pct { font-size: 13px; font-weight: 700; }
+  .insumo-link {
+    font-size: 13px; font-weight: 600; color: var(--verde);
+    text-decoration: none;
+  }
+  .insumo-link:hover { text-decoration: underline; }
+  .prog-bar { height: 6px; border-radius: 3px; background: var(--border); }
+  .prog-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+
+  /* ── VETS ── */
+  .vets-list { display: flex; flex-direction: column; gap: 12px; }
+  .vet-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px; border-radius: 12px;
+    background: var(--crema); border: 1px solid var(--border);
+  }
+  .vet-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--marron); color: var(--blanco);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--f-titulo); font-weight: 700; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .vet-info { flex: 1; min-width: 0; }
+  .vet-name { font-size: 14px; font-weight: 700; color: var(--marron); }
+  .vet-zona { font-size: 13px; color: var(--texto-suave); }
+  .btn-vet-wa {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--wa); color: #fff; flex-shrink: 0;
+  }
+
+  /* ── NOTICIAS ── */
+  .feed-list { display: flex; flex-direction: column; gap: 0; }
+  .feed-row {
+    display: flex; gap: 16px; padding: 16px 0;
+    border-bottom: 1px solid var(--border); align-items: flex-start;
+    text-decoration: none; color: inherit; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .feed-row:hover .feed-titulo { text-decoration: underline; }
+  .feed-row:last-child { border-bottom: none; }
+  .feed-date {
+    flex-shrink: 0; text-align: center; min-width: 36px;
+  }
+  .feed-day {
+    font-family: var(--f-titulo); font-weight: 700;
+    font-size: 22px; color: var(--marron); line-height: 1;
+  }
+  .feed-mon {
+    font-size: 10px; font-weight: 700; color: var(--texto-suave);
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .feed-content { flex: 1; min-width: 0; }
+  .feed-titulo {
+    font-size: 15px; font-weight: 600; color: var(--marron);
+    margin-bottom: 4px; line-height: 1.35;
+  }
+  .feed-cuerpo {
+    font-size: 13px; color: var(--texto-suave); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .feed-thumb {
+    width: 60px; height: 60px; object-fit: cover;
+    border-radius: 8px; flex-shrink: 0; display: block; align-self: center;
+  }
+
+  /* ── DESKTOP ── */
+  @media (min-width: 768px) {
+    .site-header { height: 68px; padding: 0 32px; }
+    .header-search { display: block; }
+    .header-brand { font-size: 20px; }
+
+    .stats-inner { grid-template-columns: repeat(6, 1fr); }
+    .stat-item:not(:first-child)::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: var(--border); }
+    .stat-num { font-size: 32px; }
+
+    .hero { padding: 56px 32px 48px; max-width: 600px; }
+    .hero-actions { flex-direction: row; justify-content: center; }
+    .btn-hero { width: 220px; }
+
+    .section { padding: 48px 32px; }
+
+    .mascotas-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+    .pet-row { border-bottom: 1px solid var(--border); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+
+    .footer-inner { grid-template-columns: 1.5fr 1fr 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-hero { transition: none; }
+  }
+</style>

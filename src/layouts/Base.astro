@@ -1,22 +1,38 @@
 ---
+import '../styles/tokens.css'
 import '../styles/global.css'
 export interface Props {
   title?: string
+  description?: string
   ogTitle?: string
   ogDescription?: string
   ogImage?: string
   ogUrl?: string
 }
-const { title = 'Protege Colitas', ogTitle, ogDescription, ogImage, ogUrl } = Astro.props
+const { title = 'Protege Colitas', description, ogTitle, ogDescription, ogImage, ogUrl } = Astro.props
 const path = Astro.url?.pathname ?? '/'
 const active = (href: string) => href === '/' ? path === '/' : path.startsWith(href)
 const _ogTitle = ogTitle ?? 'Protege Colitas · Emergencia Venezuela 2026'
 const _ogDesc  = ogDescription ?? 'Reporta mascotas perdidas o encontradas tras el terremoto. Juntos los reunimos.'
+const _desc    = description ?? _ogDesc
 const _ogImg   = ogImage ?? 'https://protegecolitas.org/banner_mobile.png'
 const _ogUrl   = ogUrl ?? 'https://protegecolitas.org'
 // Solo el banner por defecto tiene proporción conocida (390×200). Para fotos de
 // mascotas/noticias omitimos las dimensiones para que WhatsApp mida la imagen real.
 const _ogImgIsDefault = !ogImage
+
+// Íconos de trazo propios (24×24)
+const nav = [
+  { href: '/',             label: 'Inicio',   d: 'M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1v-9.5zM9 21v-8h6v8' },
+  { href: '/mascotas',     label: 'Mascotas', d: 'M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.35-4.35' },
+  { href: '/adoptar',      label: 'Adoptar',  d: 'M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 000-7.78z' },
+  { href: '/reunidos',     label: 'Reunidos', d: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z' },
+  { href: '/veterinarios', label: 'Vets',     d: 'M22 12h-4l-3 9L9 3l-3 9H2' },
+  { href: '/insumos',      label: 'Insumos',  d: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' },
+  { href: '/noticias',     label: 'Noticias', d: 'M4 3h16a1 1 0 011 1v16a1 1 0 01-1 1H4a1 1 0 01-1-1V4a1 1 0 011-1zM7 8h10M7 12h10M7 16h6' },
+  { href: '/acopio',       label: 'Acopio',   d: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4' },
+]
+const reportar = { href: '/reportar', label: 'Reportar', d: 'M12 5v14M5 12h14' }
 ---
 <!DOCTYPE html>
 <html lang="es">
@@ -33,38 +49,32 @@ const _ogImgIsDefault = !ogImage
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content={_ogImg} />
-  <meta name="description" content={_ogDesc} />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="description" content={_desc} />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="preload" href="/fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bdc12cd3439647ad970370f044e3ba0b"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
 
   <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
 
-  <!-- Top nav -->
   <header class="top-nav" role="banner">
     <div class="top-nav__inner">
       <a href="/" class="top-nav__brand" aria-label="Protege Colitas — Inicio">
-        <img src="/logo.png" alt="" width="28" height="28" class="brand-logo" aria-hidden="true" />
+        <img src="/logo.png" alt="" width="32" height="32" class="brand-logo" aria-hidden="true" />
         <span class="brand-name">Protege Colitas</span>
       </a>
       <nav class="top-nav__links" aria-label="Navegación principal">
-        <a href="/"             class={`top-link${active('/')             ? ' top-link--on' : ''}`} aria-current={active('/')             ? 'page' : undefined}>Inicio</a>
-        <a href="/mascotas"     class={`top-link${active('/mascotas')     ? ' top-link--on' : ''}`} aria-current={active('/mascotas')     ? 'page' : undefined}>Mascotas</a>
-        <a href="/adoptar"      class={`top-link${active('/adoptar')      ? ' top-link--on' : ''}`} aria-current={active('/adoptar')      ? 'page' : undefined}>Adoptar</a>
-        <a href="/reunidos"     class={`top-link${active('/reunidos')     ? ' top-link--on' : ''}`} aria-current={active('/reunidos')     ? 'page' : undefined}>Reunidos</a>
-        <a href="/veterinarios" class={`top-link${active('/veterinarios') ? ' top-link--on' : ''}`} aria-current={active('/veterinarios') ? 'page' : undefined}>Vets</a>
-        <a href="/insumos"      class={`top-link${active('/insumos')      ? ' top-link--on' : ''}`} aria-current={active('/insumos')      ? 'page' : undefined}>Insumos</a>
-        <a href="/noticias"     class={`top-link${active('/noticias')     ? ' top-link--on' : ''}`} aria-current={active('/noticias')     ? 'page' : undefined}>Noticias</a>
-        <a href="/acopio"       class={`top-link${active('/acopio')       ? ' top-link--on' : ''}`} aria-current={active('/acopio')       ? 'page' : undefined}>Acopio</a>
-        <a href="/reportar" class="top-cta">Reportar</a>
+        {nav.map(n => (
+          <a href={n.href} class={`top-link${active(n.href) ? ' top-link--on' : ''}`} aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a>
+        ))}
       </nav>
-      <div class="nav-badge" role="status" aria-live="polite">
+      <div class="nav-badge">
         <span class="nav-badge-dot" aria-hidden="true"></span>
-        <span class="nav-badge-txt">EMERGENCIA ACTIVA</span>
+        Emergencia activa
       </div>
+      <a href="/reportar" class="top-cta" aria-current={active('/reportar') ? 'page' : undefined}>Reportar</a>
     </div>
   </header>
 
@@ -73,200 +83,150 @@ const _ogImgIsDefault = !ogImage
   </div>
 
   <footer class="site-footer">
-    🐾 Protege Colitas · Centro de Emergencia Animal · Venezuela 2026<br>
-    <a href="https://synti.dev" target="_blank" rel="noopener" class="footer-link">
-      Desarrollado por SyntiDev como servicio social · synti.dev
-    </a>
+    <div class="footer-inner">
+      <div>
+        <p class="footer-brand">Protege Colitas</p>
+        <p>Centro de Emergencia Animal<br />Venezuela 2026</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <p class="footer-title">Secciones</p>
+        <ul>
+          <li><a href="/mascotas">Mascotas</a></li>
+          <li><a href="/reportar">Reportar</a></li>
+          <li><a href="/insumos">Insumos</a></li>
+          <li><a href="/veterinarios">Veterinarios</a></li>
+          <li><a href="/admin">Admin</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p class="footer-title">Contacto Rita</p>
+        <ul>
+          <li><a href="https://wa.me/584222494136" target="_blank" rel="noopener noreferrer">WhatsApp 04222494136</a></li>
+          <li><a href="mailto:protegecolitas@gmail.com">protegecolitas@gmail.com</a></li>
+          <li><a href="https://twitter.com/ProtegeColitas" target="_blank" rel="noopener">X (Twitter)</a></li>
+          <li><a href="https://instagram.com/protegecolitas" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://facebook.com/ProtegeColitas" target="_blank" rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-credit">
+      <a href="https://synti.dev" target="_blank" rel="noopener">Desarrollado por SyntiDev como servicio social · synti.dev</a>
+    </p>
   </footer>
 
-  <!-- Bottom nav — mobile only, scroll horizontal con los 8 enlaces -->
+  <!-- Barra inferior: solo móvil/tablet, con desplazamiento horizontal -->
   <nav class="bottom-nav" aria-label="Secciones">
-
-    <a href="/" class={`bnav-item${active('/') ? ' bnav-on' : ''}`} aria-current={active('/') ? 'page' : undefined}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1v-9.5z"/><path d="M9 21v-8h6v8"/></svg>
-      <span class="bnav-label">Inicio</span>
-    </a>
-
-    <a href="/mascotas" class={`bnav-item${active('/mascotas') ? ' bnav-on' : ''}`} aria-current={active('/mascotas') ? 'page' : undefined}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-      <span class="bnav-label">Mascotas</span>
-    </a>
-
-    <a href="/adoptar" class={`bnav-item${active('/adoptar') ? ' bnav-on' : ''}`} aria-current={active('/adoptar') ? 'page' : undefined}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-      <span class="bnav-label">Adoptar</span>
-    </a>
-
-    <a href="/reunidos" class={`bnav-item${active('/reunidos') ? ' bnav-on' : ''}`} aria-current={active('/reunidos') ? 'page' : undefined}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <span class="bnav-label">Reunidos</span>
-    </a>
-
-    <a href="/veterinarios" class={`bnav-item${active('/veterinarios') ? ' bnav-on' : ''}`} aria-current={active('/veterinarios') ? 'page' : undefined}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-      <span class="bnav-label">Vets</span>
-    </a>
-
-    <a href="/insumos" class={`bnav-item${active('/insumos') ? ' bnav-on' : ''}`} aria-current={active('/insumos') ? 'page' : undefined}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      <span class="bnav-label">Insumos</span>
-    </a>
-
-    <a href="/noticias" class={`bnav-item${active('/noticias') ? ' bnav-on' : ''}`} aria-current={active('/noticias') ? 'page' : undefined}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="13" y2="16"/></svg>
-      <span class="bnav-label">Noticias</span>
-    </a>
-
-    <a href="/acopio" class={`bnav-item${active('/acopio') ? ' bnav-on' : ''}`} aria-current={active('/acopio') ? 'page' : undefined}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
-      <span class="bnav-label">Acopio</span>
-    </a>
-
-    <a href="/reportar" class={`bnav-item bnav-reportar${active('/reportar') ? ' bnav-on' : ''}`} aria-current={active('/reportar') ? 'page' : undefined}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <span class="bnav-label">Reportar</span>
-    </a>
-
+    {[...nav, reportar].map(n => (
+      <a href={n.href} class={`bnav-item${active(n.href) ? ' bnav-on' : ''}`} aria-current={active(n.href) ? 'page' : undefined}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={n.d}/></svg>
+        <span>{n.label}</span>
+      </a>
+    ))}
   </nav>
-
-
 
 </body>
 </html>
 
 <style>
-  /* Body offsets */
-  body { padding-top: 60px; padding-bottom: 80px; }
-  @media (min-width: 640px) { body { padding-bottom: 0; } }
+  body { padding-top: 60px; padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
 
-  /* Skip link */
   .skip-link {
-    position: fixed; top: -120%; left: 1rem; z-index: 9999;
-    background: var(--marron); color: #fff;
-    padding: 0.5rem 1.25rem; border-radius: 0 0 8px 8px;
-    font-family: 'Inter', sans-serif; font-size: 0.875rem; font-weight: 600;
-    text-decoration: none; transition: top 0.15s ease-out; white-space: nowrap;
+    position: fixed; top: -120%; left: var(--s-4); z-index: 300;
+    background: var(--marron); color: var(--superficie);
+    padding: var(--s-3) var(--s-5); border-radius: 0 0 var(--r-campo) var(--r-campo);
+    font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;
   }
   .skip-link:focus-visible { top: 0; }
   #main-content { outline: none; }
 
-  /* Top nav */
+  /* Cabecera */
   .top-nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 200;
-    height: 60px;
-    background: rgba(255,255,255,0.85);
-    backdrop-filter: blur(12px) saturate(160%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
-    border-bottom: 1px solid rgba(255,255,255,0.5);
+    height: 60px; background: var(--crema); border-bottom: 1px solid var(--linea);
   }
   .top-nav__inner {
-    max-width: 1200px; margin: 0 auto; padding: 0 1.25rem;
-    height: 100%; display: flex; align-items: center; gap: 1rem;
+    max-width: 1200px; margin: 0 auto; padding: 0 var(--s-4);
+    height: 100%; display: flex; align-items: center; gap: var(--s-3);
   }
-
-  /* Brand */
   .top-nav__brand {
-    display: flex; align-items: center; gap: 8px;
-    text-decoration: none; flex-shrink: 0;
-    min-height: 44px; transition: opacity 0.15s;
+    display: flex; align-items: center; gap: var(--s-2);
+    text-decoration: none; flex-shrink: 0; min-height: var(--toque);
   }
-  .top-nav__brand:hover { opacity: 0.75; }
-  .brand-logo { border-radius: 6px; width: 28px; height: 28px; object-fit: cover; }
-  .brand-name {
-    font-family: 'Fredoka', sans-serif; font-weight: 700;
-    font-size: 1.05rem; color: var(--marron); white-space: nowrap;
-  }
+  .brand-logo { border-radius: 8px; width: 32px; height: 32px; object-fit: cover; }
+  .brand-name { font-weight: 600; font-size: 17px; color: var(--marron); white-space: nowrap; }
 
-  /* Desktop nav links */
-  .top-nav__links { display: none; align-items: center; gap: 2px; flex: 1; }
-  @media (min-width: 640px) { .top-nav__links { display: flex; } }
-
+  .top-nav__links { display: none; align-items: center; gap: 2px; }
   .top-link {
-    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.875rem;
-    color: var(--marron); text-decoration: none;
-    padding: 0.375rem 0.65rem; border-radius: 8px; min-height: 36px;
-    display: flex; align-items: center;
-    transition: background 0.15s;
+    font-weight: 500; font-size: 14px; color: var(--marron); text-decoration: none;
+    padding: 0 var(--s-2); border-radius: var(--r-pill); min-height: var(--toque);
+    display: flex; align-items: center; transition: background-color .15s;
   }
-  .top-link:hover     { background: rgba(61,28,2,0.07); }
-  .top-link--on       { color: var(--amarillo); font-weight: 700; }
+  .top-link:hover { background: var(--hundido); }
+  .top-link--on   { background: var(--hundido); font-weight: 600; }
 
-  /* CTA */
+  .nav-badge {
+    display: none; align-items: center; gap: 6px; margin-left: auto;
+    font-size: 13px; font-weight: 600; color: var(--perdido); white-space: nowrap;
+  }
+  .nav-badge-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
   .top-cta {
     margin-left: auto; flex-shrink: 0;
-    background: var(--marron); color: #fff;
-    font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.875rem;
-    text-decoration: none; padding: 0 1rem; height: 36px; border-radius: 8px;
-    display: flex; align-items: center; transition: opacity 0.15s;
-    white-space: nowrap;
-  }
-  .top-cta:hover { opacity: 0.85; }
-
-  /* Emergency badge */
-  .nav-badge {
-    display: none; align-items: center; gap: 6px;
-    font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700;
-    color: var(--rojo); white-space: nowrap; flex-shrink: 0;
-  }
-  @media (min-width: 640px) { .nav-badge { display: flex; } }
-  @keyframes blink { 0%,100%{opacity:1}50%{opacity:.4} }
-  .nav-badge-dot {
-    width: 7px; height: 7px; border-radius: 50%; background: #22c55e;
-    animation: blink 2s ease-in-out infinite; flex-shrink: 0;
+    background: var(--amarillo); color: var(--marron);
+    font-weight: 600; font-size: 14px; text-decoration: none;
+    padding: 0 var(--s-5); min-height: var(--toque); border-radius: var(--r-pill);
+    display: flex; align-items: center;
   }
 
-  /* Bottom nav */
+  /* Barra inferior */
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
-    height: 64px;
-    display: flex; align-items: stretch; flex-wrap: nowrap;
-    overflow-x: auto; scrollbar-width: none;
-    background: rgba(61,28,2,0.95);
-    backdrop-filter: blur(8px) saturate(140%);
-    -webkit-backdrop-filter: blur(8px) saturate(140%);
-    border-top: 1px solid rgba(255,255,255,0.08);
-    padding-bottom: env(safe-area-inset-bottom, 0);
+    display: flex; overflow-x: auto; scrollbar-width: none;
+    background: var(--superficie); border-top: 1px solid var(--linea);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .bottom-nav::-webkit-scrollbar { display: none; }
-  @media (min-width: 640px) { .bottom-nav { display: none; } }
-
   .bnav-item {
-    flex: 0 0 auto; min-width: 64px; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 3px;
-    text-decoration: none; color: rgba(255,255,255,0.5);
-    padding: 8px 6px 10px; min-height: 44px;
-    -webkit-tap-highlight-color: transparent; transition: color 0.15s;
+    position: relative; flex: 1 0 auto; min-width: 72px; height: 64px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 0 var(--s-1) var(--s-1);
+    text-decoration: none; color: var(--texto-suave);
+    font-size: 13px; font-weight: 500; line-height: 1.1;
+    -webkit-tap-highlight-color: transparent; transition: color .15s;
   }
-  .bnav-item:hover, .bnav-on { color: var(--amarillo); }
-  .bnav-label {
-    font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 600;
-    line-height: 1; text-align: center;
+  .bnav-item:focus-visible { outline-offset: -3px; }
+  .bnav-on { color: var(--marron); font-weight: 600; }
+  .bnav-on::after {
+    content: ''; position: absolute; bottom: 4px; left: 50%; margin-left: -2.5px;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--amarillo);
   }
 
-  .bnav-reportar { color: var(--amarillo); font-weight: 700; }
-  .bnav-reportar:hover, .bnav-reportar.bnav-on { color: var(--amarillo); opacity: 0.85; }
-
-  /* Footer */
+  /* Pie */
   .site-footer {
-    text-align: center;
-    padding: 20px 16px;
-    font-family: 'Inter', sans-serif;
-    font-size: 12px;
-    line-height: 1.7;
-    color: #6B7280;
-    border-top: 1px solid #E5E7EB;
-    margin-bottom: 70px;
+    background: var(--superficie); border-top: 1px solid var(--linea);
+    padding: var(--s-6) var(--s-4) var(--s-5);
+    font-size: 14px; line-height: 1.6; color: var(--texto-suave);
   }
-  @media (min-width: 640px) { .site-footer { margin-bottom: 0; } }
-  .footer-link {
-    color: var(--amarillo);
-    text-decoration: none;
-    font-weight: 600;
+  .footer-inner { max-width: 1100px; margin: 0 auto; display: grid; gap: var(--s-5); }
+  .site-footer ul { list-style: none; }
+  .site-footer a {
+    display: inline-flex; align-items: center; min-height: var(--toque);
+    color: var(--texto-suave); text-decoration: none; overflow-wrap: anywhere;
   }
-  .footer-link:hover { text-decoration: underline; }
+  .site-footer a:hover { color: var(--marron); text-decoration: underline; }
+  .footer-brand { font-weight: 600; font-size: 17px; color: var(--marron); }
+  .footer-title { font-weight: 600; color: var(--marron); }
+  .footer-credit { max-width: 1100px; margin: var(--s-5) auto 0; border-top: 1px solid var(--linea); padding-top: var(--s-3); text-align: center; font-size: 13px; }
+  @media (min-width: 640px) { .footer-inner { grid-template-columns: 1.4fr 1fr 1.2fr; } }
 
-  @media (prefers-reduced-motion: reduce) {
-    .skip-link, .top-nav__brand, .top-link, .top-cta, .bnav-item, .bnav-cta { transition: none; }
-    .nav-badge-dot { animation: none; }
+  /* Escritorio: los 8 enlaces caben a partir de 1024px */
+  @media (min-width: 1024px) {
+    body { padding-bottom: 0; }
+    .top-nav__links { display: flex; }
+    .bottom-nav { display: none; }
+  }
+  @media (min-width: 1120px) {
+    .nav-badge { display: flex; }
+    .nav-badge + .top-cta { margin-left: 0; }
   }
 </style>

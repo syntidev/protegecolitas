@@ -77,12 +77,12 @@ const { data: mascotas } = await supabase
   color: var(--texto-sec);
   text-align: center;
   padding: 2rem;
-  background: var(--card);
+  background: var(--superficie);
   border-radius: 1rem;
 }
 
 .story-card {
-  background: var(--card);
+  background: var(--superficie);
   border-radius: 1rem;
   overflow: hidden;
   box-shadow: 0 2px 12px rgba(0,0,0,0.06);
@@ -107,13 +107,12 @@ const { data: mascotas } = await supabase
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(255,255,255,0.9);
+  background: var(--superficie);
   color: #15803d;
   font-size: 0.6875rem;
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 9999px;
-  backdrop-filter: blur(4px);
 }
 .story-body { padding: 1rem; }
 .story-title {

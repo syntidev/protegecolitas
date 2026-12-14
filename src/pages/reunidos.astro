@@ -113,10 +113,6 @@ const count = reunidos?.length ?? 0
 
 <style>
 :root {
-  --card:        rgba(255,255,255,0.75);
-  --card-blur:   blur(16px) saturate(180%);
-  --card-border: 1px solid rgba(255,255,255,0.9);
-  --card-shadow: 0 8px 32px rgba(21,94,54,0.10);
   --radius:      18px;
   --radius-sm:   10px;
   --transition:  0.2s ease;
@@ -126,7 +122,7 @@ const count = reunidos?.length ?? 0
 .page {
   min-height: 100dvh;
   padding: 0 0 80px;
-  background: linear-gradient(150deg, #f2faf4 0%, #e9f7ee 55%, #f9ede0 100%);
+  background: var(--crema);
 }
 .page-inner {
   max-width: 1100px;
@@ -139,7 +135,7 @@ const count = reunidos?.length ?? 0
   padding: 32px 0 24px;
 }
 .page-title {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--f-titulo);
   font-weight: 700;
   font-size: clamp(30px, 7vw, 44px);
   line-height: 1.1;
@@ -185,17 +181,15 @@ const count = reunidos?.length ?? 0
 /* ─── Card ─── */
 .pet-card {
   position: relative;
-  background: var(--card);
-  backdrop-filter: var(--card-blur);
-  -webkit-backdrop-filter: var(--card-blur);
-  border: var(--card-border);
+  background: var(--superficie);
+  border: 0;
   border-radius: var(--radius);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--e-tarjeta);
   overflow: hidden;
   transition: transform var(--transition), box-shadow var(--transition);
 }
 .pet-card:hover {
-  transform: translateY(-3px);
+
   box-shadow: 0 16px 40px rgba(21,94,54,0.16);
 }
 .pet-name-link {
@@ -239,7 +233,7 @@ const count = reunidos?.length ?? 0
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -248,14 +242,12 @@ const count = reunidos?.length ?? 0
   text-transform: uppercase;
   background: var(--verde);
   color: #fff;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 /* ─── Card text ─── */
 .pet-name {
   display: block;
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--f-titulo);
   font-weight: 600;
   font-size: 15px;
   color: var(--marron);
@@ -266,7 +258,7 @@ const count = reunidos?.length ?? 0
   text-overflow: ellipsis;
 }
 .pet-meta {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 13px;
   color: var(--gris);
   padding: 0 12px 12px;
@@ -278,12 +270,10 @@ const count = reunidos?.length ?? 0
 
 /* ─── Empty state ─── */
 .state-empty {
-  background: var(--card);
-  backdrop-filter: var(--card-blur);
-  -webkit-backdrop-filter: var(--card-blur);
-  border: var(--card-border);
+  background: var(--superficie);
+  border: 0;
   border-radius: var(--radius);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--e-tarjeta);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -309,7 +299,7 @@ const count = reunidos?.length ?? 0
   border-radius: var(--radius-sm);
   background: var(--verde);
   color: #fff;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
@@ -330,7 +320,7 @@ const count = reunidos?.length ?? 0
   border: 1px solid #E5E7EB;
   border-radius: 6px;
   padding: 5px 10px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 11px;
   font-weight: 600;
   color: var(--gris);
@@ -351,8 +341,6 @@ const count = reunidos?.length ?? 0
 }
 .share-dialog::backdrop {
   background: rgba(21,94,54,0.35);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
 }
 .share-sheet {
   background: #fff;
@@ -365,7 +353,7 @@ const count = reunidos?.length ?? 0
   .share-sheet  { border-radius: 20px; }
 }
 .share-sheet-title {
-  font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 16px;
+  font-family: var(--f-titulo); font-weight: 700; font-size: 16px;
   color: var(--marron); margin: 0 0 14px; text-align: center;
 }
 .share-options {
@@ -375,7 +363,7 @@ const count = reunidos?.length ?? 0
   display: flex; align-items: center; gap: 10px;
   min-height: 52px; padding: 0 14px; border-radius: 12px;
   border: 1px solid var(--border, #E8DDD0); background: #fff;
-  font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600;
+  font-family: var(--f-texto); font-size: 14px; font-weight: 600;
   color: var(--marron); text-decoration: none; cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
   -webkit-tap-highlight-color: transparent;
@@ -387,7 +375,7 @@ const count = reunidos?.length ?? 0
 .share-close {
   width: 100%; min-height: 48px; border: none; border-radius: 12px;
   background: var(--marron); color: #fff;
-  font-family: 'Inter', sans-serif; font-weight: 700; font-size: 15px;
+  font-family: var(--f-texto); font-weight: 700; font-size: 15px;
   cursor: pointer; transition: opacity 0.15s;
 }
 .share-close:hover { opacity: 0.88; }

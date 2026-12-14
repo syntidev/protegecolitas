@@ -104,30 +104,38 @@ Cloudflare        → DNS + SSL Full
 
 ## PALETA DE COLORES — IDENTIDAD PROTEGE COLITAS
 
+Fuente de verdad: `src/styles/tokens.css` · Árbitro visual: `.doc/refresh/DESIGN_REFRESH.md`
+
 ```css
---amarillo:  #F5C107   /* primario — fondo logo, acentos */
---marron:    #6B3A2A   /* texto principal, headers */
---blanco:    #FFFFFF   /* fondos de cards */
---gris-bg:   #F9F6F0   /* fondo general cálido */
---gris-txt:  #6B7280   /* texto secundario */
---rojo:      #DC2626   /* alertas y urgencia SOLO — usar con moderación */
---verde:     #16A34A   /* confirmación, reunidos */
---azul:      #2563EB   /* links, zona, acciones */
---border:    #E5DDD0   /* bordes suaves */
+--crema:       #FBF6EC   /* fondo general, plano */
+--superficie:  #FFFFFF   /* tarjetas, barras */
+--hundido:     #F4EDE0   /* campos, zonas secundarias */
+--linea:       #E8DFD0   /* filetes y bordes */
+--marron:      #3D1C02   /* titulares y texto de peso */
+--texto:       #2A1608   /* cuerpo */
+--texto-suave: #6B5547   /* secundario */
+--amarillo:    #F5A623   /* acento, con texto marrón encima */
+--perdido:     #B42318   /* + --perdido-fondo #FDECEA */
+--encontrado:  #1D4ED8   /* + --encontrado-fondo #EAF1FE */
+--reunido:     #1F7A3D   /* + --reunido-fondo #E8F5EC */
+--adopcion:    #8A4B00   /* + --adopcion-fondo #FFF3D9 */
+--wa:          #12804A   /* WhatsApp */
 ```
 
 **Regla de color:**
-- Rojo: SOLO para estado "perdido" y errores críticos
-- Amarillo: acento principal, CTAs primarios
-- Marrón: headers, texto de peso
+- Ningún hex suelto en componentes: todo valor nuevo se crea primero en `tokens.css`
+- Rojo (`--perdido`): SOLO para estado "perdido" y errores críticos
+- Amarillo: acento y CTAs; nunca texto amarillo sobre crema
 - NO usar fondo oscuro — la identidad es cálida y esperanzadora
 
 ---
 
 ## TIPOGRAFÍA
 
-- **Display**: Syne 800 — títulos, headlines, contadores
-- **Body**: Inter 400/600/700 — todo lo demás
+Autoalojadas en `public/fonts/` (sin Google Fonts).
+
+- **Titulares**: Fraunces 600 (400 cursiva para frases de personas) — h1, h2, nombres en fichas, contadores
+- **Interfaz y cuerpo**: Geist 400/500/600
 
 ---
 

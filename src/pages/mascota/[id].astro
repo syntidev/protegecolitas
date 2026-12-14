@@ -214,7 +214,7 @@ const mapsHref = (m.latitud && m.longitud)
 /* ─── Back link ─── */
 .back-link {
   display: block;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 14px;
   color: var(--marron);
   text-decoration: none;
@@ -232,7 +232,7 @@ const mapsHref = (m.latitud && m.longitud)
   background: #f0fdf4;
   border: 1px solid #bbf7d0;
   border-radius: var(--radius-sm);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 14px;
   font-weight: 700;
   color: var(--verde);
@@ -243,7 +243,7 @@ const mapsHref = (m.latitud && m.longitud)
   background: #f0fdf4;
   border: 1px solid #bbf7d0;
   border-radius: var(--radius-sm);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 14px;
   font-weight: 700;
   color: var(--verde);
@@ -295,11 +295,9 @@ const mapsHref = (m.latitud && m.longitud)
 
 /* ─── Content card (glass) ─── */
 .content-card {
-  background: var(--card);
-  backdrop-filter: var(--card-blur);
-  -webkit-backdrop-filter: var(--card-blur);
-  border: var(--card-border);
-  box-shadow: var(--card-shadow);
+  background: var(--superficie);
+  border: 0;
+  box-shadow: var(--e-tarjeta);
   border-radius: var(--radius);
   padding: 20px 16px;
   display: flex;
@@ -311,7 +309,7 @@ const mapsHref = (m.latitud && m.longitud)
 .badge-estado {
   display: inline-block;
   align-self: flex-start;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.07em;
@@ -326,7 +324,7 @@ const mapsHref = (m.latitud && m.longitud)
 
 /* ─── Nombre ─── */
 .pet-nombre {
-  font-family: 'Fredoka', sans-serif;
+  font-family: var(--f-titulo);
   font-weight: 700;
   font-size: 28px;
   color: var(--marron);
@@ -343,11 +341,9 @@ const mapsHref = (m.latitud && m.longitud)
 }
 
 .glass-card {
-  background: var(--card);
-  backdrop-filter: var(--card-blur);
-  -webkit-backdrop-filter: var(--card-blur);
-  border: var(--card-border);
-  box-shadow: var(--card-shadow);
+  background: var(--superficie);
+  border: 0;
+  box-shadow: var(--e-tarjeta);
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
@@ -365,14 +361,14 @@ const mapsHref = (m.latitud && m.longitud)
 .data-row--desc { flex-direction: column; gap: 6px; }
 
 .data-label {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 13px;
   font-weight: 500;
   color: var(--gris-txt);
   flex-shrink: 0;
 }
 .data-val {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 14px;
   font-weight: 700;
   color: var(--marron);
@@ -410,7 +406,7 @@ const mapsHref = (m.latitud && m.longitud)
   border-radius: var(--radius-sm);
   background: #25D366;
   color: #fff;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 16px;
   font-weight: 700;
   text-decoration: none;
@@ -430,12 +426,10 @@ const mapsHref = (m.latitud && m.longitud)
   width: 100%;
   min-height: 48px;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.80);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--superficie);
   border: 1.5px solid var(--marron);
   color: var(--marron);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
@@ -447,7 +441,7 @@ const mapsHref = (m.latitud && m.longitud)
 
 /* ─── Fecha ─── */
 .fecha-reporte {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--f-texto);
   font-size: 12px;
   color: var(--gris-txt);
   text-align: center;
@@ -461,7 +455,6 @@ const mapsHref = (m.latitud && m.longitud)
 }
 .share-dialog::backdrop {
   background: rgba(61,28,2,0.45);
-  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
 }
 .share-sheet {
   background: #fff; border-radius: 20px 20px 0 0;
@@ -473,7 +466,7 @@ const mapsHref = (m.latitud && m.longitud)
   .share-sheet  { border-radius: 20px; }
 }
 .share-sheet-title {
-  font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 16px;
+  font-family: var(--f-titulo); font-weight: 700; font-size: 16px;
   color: var(--marron); margin: 0 0 14px; text-align: center;
 }
 .share-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
@@ -481,7 +474,7 @@ const mapsHref = (m.latitud && m.longitud)
   display: flex; align-items: center; gap: 10px;
   min-height: 52px; padding: 0 14px; border-radius: 12px;
   border: 1px solid var(--border, #E8DDD0); background: #fff;
-  font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600;
+  font-family: var(--f-texto); font-size: 14px; font-weight: 600;
   color: var(--marron); text-decoration: none; cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
   -webkit-tap-highlight-color: transparent;
@@ -491,7 +484,7 @@ const mapsHref = (m.latitud && m.longitud)
 .share-close {
   width: 100%; min-height: 48px; border: none; border-radius: 12px;
   background: var(--marron); color: #fff;
-  font-family: 'Inter', sans-serif; font-weight: 700; font-size: 15px;
+  font-family: var(--f-texto); font-weight: 700; font-size: 15px;
   cursor: pointer; transition: opacity 0.15s;
 }
 .share-close:hover { opacity: 0.88; }
