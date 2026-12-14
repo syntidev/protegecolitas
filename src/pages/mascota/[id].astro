@@ -15,7 +15,7 @@ const { data: m } = await supabaseAdmin
 
 if (!m) return Astro.redirect('/mascotas')
 
-// Caso cerrado: sin WhatsApp ni teléfono, protege a la familia
+// Caso cerrado: sin WhatsApp, teléfono, contacto ni ubicación GPS; protege a la familia
 const reunido = m.status === 'reunido'
 const waNum = m.whatsapp && !reunido ? `58${m.whatsapp.slice(1)}` : null
 const waText = m.tipo === 'adopcion'
@@ -27,7 +27,7 @@ const fechaStr = new Date(m.created_at).toLocaleDateString('es-VE', {
   day: 'numeric', month: 'long', year: 'numeric'
 })
 
-const mapsHref = (m.latitud && m.longitud)
+const mapsHref = (!reunido && m.latitud && m.longitud)
   ? `https://www.google.com/maps?q=${m.latitud},${m.longitud}`
   : null
 ---
@@ -101,7 +101,7 @@ const mapsHref = (m.latitud && m.longitud)
             <dd class="data-val">{m.senias}</dd>
           </div>
         )}
-        {m.contacto_nombre && (
+        {m.contacto_nombre && !reunido && (
           <div class="data-row">
             <dt class="data-label">Contacto</dt>
             <dd class="data-val">{m.contacto_nombre}</dd>
