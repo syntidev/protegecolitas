@@ -136,7 +136,6 @@ input, button, select, textarea { font-family: inherit; }
 @media (min-width: 768px)  { .grid-fichas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); } }
 @media (min-width: 1200px) { .grid-fichas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .btn-mini { flex: 1 1 auto; padding: 0 var(--s-3); font-size: 13px; }
-.btn-mini-wa { width: var(--toque); height: var(--toque); flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--wa); color: var(--superficie); }
 .pagination { display: flex; align-items: center; justify-content: center; gap: var(--s-3); margin-top: var(--s-6); }
 .page-btn { border-color: var(--marron); }
 .page-btn--disabled { border-color: var(--linea); color: var(--texto-suave); cursor: default; }
@@ -159,6 +158,32 @@ input, button, select, textarea { font-family: inherit; }
 .share-opt--full { grid-column: 1 / -1; }
 .share-close { width: 100%; margin-top: var(--s-2); background: var(--hundido); }
 @media (min-width: 640px) { .share-dialog { margin: auto; } .share-sheet { border-radius: var(--r-tarjeta); } }
+
+/* ── Formularios ── */
+.field-group { display: grid; gap: var(--s-2); min-width: 0; }
+.field-label { font-size: 15px; font-weight: 600; color: var(--marron); }
+.field-note { font-weight: 400; font-size: 13px; color: var(--texto-suave); margin-left: var(--s-1); }
+.field-req { color: var(--perdido); }
+.field-error { font-size: 14px; font-weight: 500; color: var(--perdido); }
+/* vacío no ocupa sitio, pero sigue en el árbol de accesibilidad para role="alert" */
+.field-error:empty { height: 0; margin-top: calc(-1 * var(--s-2)); }
+textarea.input-glass { min-height: 96px; resize: vertical; }
+.wa-field { position: relative; }
+.wa-field .input-glass { padding-right: 44px; }
+.wa-field.valid .input-glass { border-color: var(--reunido); }
+.wa-field.invalid .input-glass { border-color: var(--perdido); }
+.wa-status { position: absolute; right: var(--s-4); top: 50%; transform: translateY(-50%); color: var(--reunido); font-weight: 600; }
+
+/* ── Acciones bajo la ficha: principal + compartir cuadrado, en una fila ── */
+.btn-accion-wa {
+  flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: var(--toque); padding: 0 var(--s-2); border-radius: var(--r-pill);
+  background: var(--wa); color: var(--superficie); font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.btn-icono {
+  width: var(--toque); height: var(--toque); flex-shrink: 0; margin-left: auto; display: grid; place-items: center;
+  border: 1px solid var(--linea); border-radius: var(--r-campo); background: transparent; color: var(--marron); cursor: pointer;
+}
 
 /* ── Utilities ── */
 .sr-only {

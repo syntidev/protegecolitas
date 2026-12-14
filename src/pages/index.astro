@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import MarcaTipo from '../components/MarcaTipo.astro'
 import FichaMascota from '../components/FichaMascota.astro'
 import { supabaseAdmin } from '../lib/supabase'
 
@@ -59,13 +60,6 @@ const listas = [
   { id: 'perdidas', titulo: '¿La has visto?', tipo: 'perdido' as const, mascotas: ultimasPerdidas ?? [] },
   { id: 'encontradas', titulo: 'Encontradas', tipo: 'encontrado' as const, mascotas: ultimasEncontradas ?? [] },
 ]
-
-const marcas: Record<string, string> = {
-  alerta: 'M12 4l9 16H3L12 4zM12 10v4M12 17h.01',
-  rescate: 'M12 21s-7-4.5-7-11a4 4 0 017-2.6A4 4 0 0119 10c0 6.5-7 11-7 11z',
-  buenas: 'M5 12.5l4.5 4.5L19 7.5',
-  info: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 8h.01',
-}
 ---
 <Base
   title="Protege Colitas — Centro de Emergencia Animal Venezuela"
@@ -246,12 +240,9 @@ const marcas: Record<string, string> = {
           </div>
           <div class="feed-list">
             {feedItems.map(item => {
-              const tipo = item.tipo in marcas ? item.tipo : 'info'
               return (
                 <a href={`/noticia/${item.slug ?? item.id}`} class="feed-row">
-                  <span class={`marca marca-${tipo}`} aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d={marcas[tipo]}/></svg>
-                  </span>
+                  <MarcaTipo tipo={item.tipo} />
                   <div class="feed-content">
                     <h3 class="feed-titulo">{item.titulo}</h3>
                     <p class="feed-fecha">{feedDate(item.published_at)}</p>
@@ -359,10 +350,6 @@ const marcas: Record<string, string> = {
   .feed-row { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-4) 0; border-bottom: 1px solid var(--linea); }
   .feed-row:last-child { border-bottom: none; }
   .feed-row:hover .feed-titulo { text-decoration: underline; }
-  .marca { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--hundido); color: var(--marron); }
-  .marca-alerta { background: var(--perdido-fondo); color: var(--perdido); }
-  .marca-rescate { background: var(--encontrado-fondo); color: var(--encontrado); }
-  .marca-buenas { background: var(--reunido-fondo); color: var(--reunido); }
   .feed-content { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .feed-titulo, .feed-cuerpo { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
   .feed-titulo { -webkit-line-clamp: 2; line-clamp: 2; font-family: var(--f-texto); font-size: 16px; letter-spacing: 0; line-height: 1.35; color: var(--marron); }

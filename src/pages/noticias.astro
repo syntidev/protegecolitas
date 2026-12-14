@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import MarcaTipo from '../components/MarcaTipo.astro'
 import { supabaseAdmin } from '../lib/supabase'
 
 const q = (Astro.url.searchParams.get('q') ?? '').trim()
@@ -27,13 +28,6 @@ function tiempoRelativo(dateStr: string): string {
   return d.toLocaleDateString('es-VE', { day: 'numeric', month: 'short' })
 }
 
-const TIPO_META: Record<string, { label: string; color: string; bg: string; border: string }> = {
-  alerta:    { label: 'Alerta',    color: '#EF4444', bg: '#fef2f2', border: '#fecaca' },
-  rescate:   { label: 'Rescate',   color: '#16A34A', bg: '#f0fdf4', border: '#bbf7d0' },
-  buenas:    { label: '¡Buenas!',  color: '#16A34A', bg: '#f0fdf4', border: '#bbf7d0' },
-  info:      { label: 'Info',      color: '#3B82F6', bg: '#eff6ff', border: '#bfdbfe' },
-  voluntario:{ label: 'Voluntarios',color: '#F59E0B', bg: '#fffbeb', border: '#fde68a' },
-}
 ---
 <Base
   title="Noticias — Protege Colitas"
@@ -42,32 +36,25 @@ const TIPO_META: Record<string, { label: string; color: string; bg: string; bord
   ogImage="https://protegecolitas.org/banner_mobile.png"
   ogUrl="https://protegecolitas.org/noticias"
 >
-  <div class="page-inner">
+  <div class="page-inner noticias">
     <div class="page-hero">
-      <h1 class="page-title">Lo que está <em>pasando</em></h1>
+      <h1 class="page-title">Lo que está pasando</h1>
       <p class="page-sub">Actualizaciones en tiempo real de la emergencia.</p>
     </div>
 
-    <form class="news-search-form" action="/noticias" method="GET">
-      <div class="news-search-wrap">
-        <svg class="news-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <form class="search-form" action="/noticias" method="GET">
+      <div class="search-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
         </svg>
-        <input
-          type="search"
-          name="q"
-          value={q}
-          class="news-search-input"
-          placeholder="Buscar en noticias…"
-          autocomplete="off"
-          aria-label="Buscar noticias"
-        />
+        <input type="search" name="q" value={q} class="input-glass search-input" placeholder="Buscar en noticias…" autocomplete="off" aria-label="Buscar noticias" />
       </div>
-      <button type="submit" class="news-btn-search">Buscar</button>
-      {q && <a href="/noticias" class="news-btn-clear">✕ Limpiar</a>}
+      <button type="submit" class="btn-search">Buscar</button>
+      {q && <a href="/noticias" class="btn-clear">Limpiar</a>}
     </form>
+
     {q && notas && (
-      <p class="news-search-result">
+      <p class="resultado">
         {notas.length === 0
           ? `Sin resultados para «${q}»`
           : `${notas.length} resultado${notas.length !== 1 ? 's' : ''} para «${q}»`}
@@ -75,345 +62,42 @@ const TIPO_META: Record<string, { label: string; color: string; bg: string; bord
     )}
 
     {notas && notas.length > 0 ? (
-      <div class="notas-grid">
-        {notas.map(nota => {
-          const meta = TIPO_META[nota.tipo] ?? TIPO_META['info']
-          const hasImg = !!nota.imagen_url
-          const notaUrl = `https://protegecolitas.org/noticia/${nota.slug ?? nota.id}`
-          return (
-            <a
-              href={`/noticia/${nota.slug ?? nota.id}`}
-              class={`nota-card ${hasImg ? 'nota-card--img' : 'nota-card--text'}`}
-              style={!hasImg ? `border-top: 3px solid ${meta.color}` : ''}
-            >
-              {hasImg && (
-                <div class="nota-img-wrap">
-                  <img
-                    src={nota.imagen_url}
-                    alt={nota.titulo}
-                    class="nota-img"
-                    loading="lazy"
-                  />
-                  <span
-                    class="nota-badge nota-badge--overlay"
-                    style={`background:${meta.color}`}
-                  >{meta.label}</span>
-                </div>
-              )}
-              <div class="nota-body">
-                {!hasImg && (
-                  <span
-                    class="nota-badge"
-                    style={`color:${meta.color};background:${meta.bg};border:1px solid ${meta.border}`}
-                  >{meta.label}</span>
-                )}
-                <h2 class="nota-titulo">{nota.titulo}</h2>
-                <p class="nota-cuerpo">{nota.cuerpo}</p>
-                <div class="nota-footer">
-                  <span class="nota-fecha">{tiempoRelativo(nota.published_at)}</span>
-                  <button
-                    class="btn-compartir-noticia"
-                    data-url={notaUrl}
-                    data-titulo={nota.titulo}
-                    aria-label={`Compartir: ${nota.titulo}`}
-                  >Compartir</button>
-                </div>
-              </div>
+      <ul class="lista">
+        {notas.map(nota => (
+          <li class="nota">
+            <a href={`/noticia/${nota.slug ?? nota.id}`} class="nota-enlace">
+              <MarcaTipo tipo={nota.tipo} />
+              <span class="nota-texto">
+                <span class="nota-titulo" role="heading" aria-level="2">{nota.titulo}</span>
+                <span class="nota-fecha">{tiempoRelativo(nota.published_at)}</span>
+              </span>
+              {nota.imagen_url && <img src={nota.imagen_url} alt="" class="nota-thumb" loading="lazy" />}
             </a>
-          )
-        })}
-      </div>
+            <button type="button" class="btn-icono btn-compartir-noticia" data-url={`https://protegecolitas.org/noticia/${nota.slug ?? nota.id}`} data-titulo={nota.titulo} aria-label={`Compartir: ${nota.titulo}`}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
+          </li>
+        ))}
+      </ul>
     ) : (
-      <div class="empty-state">
-        <span class="empty-icon">📋</span>
-        <p class="empty-msg">Sin actualizaciones aún</p>
-      </div>
+      <div class="state-empty"><p>Sin actualizaciones aún</p></div>
     )}
   </div>
 </Base>
 
 <style>
-.page-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px 16px 40px;
-  width: 100%;
-}
-
-.page-hero {
-  padding-bottom: 28px;
-  max-width: 560px;
-}
-
-.page-title {
-  font-family: var(--f-titulo);
-  font-weight: 700;
-  font-size: clamp(28px, 7vw, 40px);
-  line-height: 1.05;
-  color: var(--marron, #3D1C02);
-  margin-bottom: 8px;
-  text-wrap: balance;
-}
-.page-title em {
-  font-style: normal;
-  color: var(--amarillo, #F5A623);
-}
-
-.page-sub {
-  font-family: var(--f-texto);
-  font-size: 15px;
-  color: var(--gris, #6B7280);
-  line-height: 1.5;
-}
-
-/* ── Search ── */
-.news-search-form {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.news-search-wrap {
-  flex: 1;
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.news-search-icon {
-  position: absolute;
-  left: 13px;
-  color: var(--gris, #6B7280);
-  pointer-events: none;
-  flex-shrink: 0;
-}
-.news-search-input {
-  width: 100%;
-  padding: 11px 14px 11px 40px;
-  border: 1.5px solid var(--border, #E5DDD0);
-  border-radius: 10px;
-  font-family: var(--f-texto);
-  font-size: 15px;
-  color: var(--marron, #3D1C02);
-  background: #fff;
-  outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
-  -webkit-appearance: none;
-}
-.news-search-input:focus {
-  border-color: var(--amarillo, #F5A623);
-  box-shadow: 0 0 0 3px rgba(245,166,35,0.15);
-}
-.news-btn-search {
-  height: 46px;
-  padding: 0 18px;
-  background: var(--marron, #3D1C02);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-family: var(--f-texto);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  min-height: 44px;
-  transition: opacity 0.15s;
-}
-.news-btn-search:hover { opacity: 0.88; }
-.news-btn-clear {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 14px;
-  height: 44px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  background: transparent;
-  border: 1.5px solid #E5E7EB;
-  color: #6B7280;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: all 0.15s;
-}
-.news-btn-clear:hover { background: #F3F4F6; color: var(--marron, #3D1C02); border-color: var(--marron, #3D1C02); }
-.news-search-result {
-  font-family: var(--f-texto);
-  font-size: 13px;
-  color: var(--gris, #6B7280);
-  margin: 0 0 20px;
-}
-
-/* ── Grid ── */
-.notas-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-  align-items: start;
-}
-@media (min-width: 640px) {
-  .notas-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
-}
-@media (min-width: 1024px) {
-  .notas-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
-}
-
-/* ── Card base ── */
-.nota-card {
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--border, #E5DDD0);
-  box-shadow: 0 2px 8px rgba(61, 28, 2, 0.06);
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: inherit;
-  transition: box-shadow 0.18s ease, transform 0.18s ease;
-}
-.nota-card:hover {
-  box-shadow: 0 6px 20px rgba(61, 28, 2, 0.12);
-
-}
-
-/* ── Image card ── */
-.nota-card--img { border-top: none; }
-
-.nota-img-wrap {
-  position: relative;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-.nota-img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.3s ease;
-}
-.nota-card--img:hover .nota-img { transform: scale(1.03); }
-
-.nota-badge--overlay {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  color: #fff;
-  font-family: var(--f-texto);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 4px 10px;
-  border-radius: 20px;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.15);
-}
-
-/* ── Text card ── */
-.nota-card--text {
-  border-top-width: 3px;
-}
-
-/* ── Card body ── */
-.nota-body {
-  padding: 14px 16px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  flex: 1;
-}
-
-/* ── Inline badge (text cards) ── */
-.nota-badge {
-  font-family: var(--f-texto);
-  font-weight: 700;
-  font-size: 10px;
-  padding: 3px 10px;
-  border-radius: 20px;
-  display: inline-flex;
-  align-items: center;
-  letter-spacing: 0.03em;
-  flex-shrink: 0;
-}
-
-/* ── Typography ── */
-.nota-titulo {
-  font-family: var(--f-titulo);
-  font-weight: 700;
-  font-size: 16px;
-  color: var(--marron, #3D1C02);
-  margin: 0;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-
-.nota-cuerpo {
-  font-family: var(--f-texto);
-  font-weight: 400;
-  font-size: 13.5px;
-  color: var(--gris, #6B7280);
-  line-height: 1.55;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-wrap: pretty;
-}
-
-.nota-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 4px;
-}
-
-.nota-fecha {
-  font-family: var(--f-texto);
-  font-size: 11.5px;
-  color: var(--gris, #6B7280);
-}
-
-.btn-compartir-noticia {
-  background: none;
-  border: 1px solid var(--border, #E5DDD0);
-  border-radius: 6px;
-  padding: 4px 10px;
-  font-family: var(--f-texto);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--gris-txt, #6B7280);
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.btn-compartir-noticia:hover {
-  background: var(--gris-bg, #F9F6F0);
-  color: var(--marron, #6B3A2A);
-}
-
-/* ── Empty state ── */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 64px 20px;
-  text-align: center;
-}
-.empty-icon { font-size: 48px; margin-bottom: 16px; display: block; }
-.empty-msg {
-  font-family: var(--f-titulo);
-  font-weight: 700;
-  font-size: 20px;
-  color: var(--marron, #3D1C02);
-  margin: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nota-card, .nota-img, .btn-compartir-noticia { transition: none; }
-  .nota-card:hover { transform: none; }
-}
+  .noticias { max-width: 760px; }
+  .resultado { font-size: 14px; color: var(--texto-suave); margin-bottom: var(--s-3); }
+  .lista { list-style: none; padding: 0; }
+  .nota { display: flex; align-items: center; gap: var(--s-3); border-bottom: 1px solid var(--linea); }
+  .nota:last-child { border-bottom: 0; }
+  .nota-enlace { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4) 0; color: inherit; text-decoration: none; }
+  .nota-texto { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+  .nota-titulo { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--marron); }
+  .nota-enlace:hover .nota-titulo { text-decoration: underline; }
+  .nota-fecha { font-size: 13px; color: var(--texto-suave); }
+  .nota-thumb { width: 64px; height: 64px; flex-shrink: 0; object-fit: cover; border-radius: var(--r-foto); }
+  @media (max-width: 359px) { .nota-thumb { width: 48px; height: 48px; } }
 </style>
 
 <script>
@@ -427,9 +111,9 @@ const TIPO_META: Record<string, { label: string; color: string; bg: string; bord
         navigator.share({ title: titulo, text: 'Protege Colitas · ' + titulo, url: url }).catch(function() {})
       } else {
         navigator.clipboard.writeText(url).then(function() {
-          var prev = btn.textContent
-          btn.textContent = 'Copiado'
-          setTimeout(function() { btn.textContent = prev }, 2000)
+          var prev = btn.innerHTML
+          btn.textContent = '✓'
+          setTimeout(function() { btn.innerHTML = prev }, 2000)
         }).catch(function() {})
       }
     })

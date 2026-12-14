@@ -10,12 +10,14 @@ const { data: m } = await supabaseAdmin
   .from('mascotas')
   .select('id, nombre, especie, descripcion, color, tamanio, zona, tipo, status, foto_url, foto_url_2, foto_url_3, whatsapp, contacto_nombre, senias, created_at, latitud, longitud')
   .eq('id', id)
-  .eq('status', 'publicado')
+  .in('status', ['publicado', 'reunido'])
   .maybeSingle()
 
 if (!m) return Astro.redirect('/mascotas')
 
-const waNum = m.whatsapp ? `58${m.whatsapp.slice(1)}` : null
+// Caso cerrado: sin WhatsApp ni teléfono, protege a la familia
+const reunido = m.status === 'reunido'
+const waNum = m.whatsapp && !reunido ? `58${m.whatsapp.slice(1)}` : null
 const waText = m.tipo === 'adopcion'
   ? encodeURIComponent(`Hola, vi a ${m.nombre ?? 'esta mascota'} en protegecolitas.org/adoptar y me gustaría adoptarlo. ¿Podría darme más información?`)
   : encodeURIComponent(`Hola, vi el reporte de ${m.nombre ?? 'una mascota'} (${m.especie}, zona ${m.zona}) en protegecolitas.org y quiero ayudar.`)
@@ -25,15 +27,14 @@ const fechaStr = new Date(m.created_at).toLocaleDateString('es-VE', {
   day: 'numeric', month: 'long', year: 'numeric'
 })
 
-const reunido = m.status === 'reunido'
 const mapsHref = (m.latitud && m.longitud)
   ? `https://www.google.com/maps?q=${m.latitud},${m.longitud}`
   : null
 ---
 <Base
   title={`${m.nombre ?? 'Mascota'} — Protege Colitas`}
-  ogTitle={`${m.nombre ?? 'Mascota'} · ${m.tipo === 'perdido' ? 'Se busca' : 'Encontrada'} en ${m.zona}`}
-  ogDescription={m.descripcion ?? `${m.especie} ${m.tipo === 'perdido' ? 'perdido' : 'encontrado'} en ${m.zona}. ¿Lo has visto?`}
+  ogTitle={`${m.nombre ?? 'Mascota'} · ${reunido ? 'Ya está con su familia' : `${m.tipo === 'perdido' ? 'Se busca' : 'Encontrada'} en ${m.zona}`}`}
+  ogDescription={m.descripcion ?? (reunido ? `${m.especie} de ${m.zona} ya está con su familia.` : `${m.especie} ${m.tipo === 'perdido' ? 'perdido' : 'encontrado'} en ${m.zona}. ¿Lo has visto?`)}
   ogImage={m.foto_url ?? 'https://protegecolitas.org/banner_mobile.png'}
   ogUrl={`https://protegecolitas.org/mascota/${m.id}`}
 >
@@ -51,7 +52,7 @@ const mapsHref = (m.latitud && m.longitud)
     )}
 
     <!-- Adopción banner -->
-    {m.tipo === 'adopcion' && (
+    {m.tipo === 'adopcion' && !reunido && (
       <div class="banner-adopcion" role="status">
         Esta mascota busca hogar permanente
       </div>
@@ -75,8 +76,8 @@ const mapsHref = (m.latitud && m.longitud)
     <div class="content-card">
 
       <!-- Badge estado -->
-      <span class={`badge-estado badge-${m.tipo === 'adopcion' ? 'adopcion' : m.tipo ?? 'perdido'}`}>
-        {m.tipo === 'adopcion' ? 'En adopción' : m.tipo === 'encontrado' ? 'Encontrado' : 'Perdido'}
+      <span class={`badge-estado badge-${reunido ? 'reunido' : m.tipo === 'adopcion' ? 'adopcion' : m.tipo ?? 'perdido'}`}>
+        {reunido ? 'Reunido' : m.tipo === 'adopcion' ? 'En adopción' : m.tipo === 'encontrado' ? 'Encontrado' : 'Perdido'}
       </span>
 
       <!-- Nombre -->
@@ -112,7 +113,7 @@ const mapsHref = (m.latitud && m.longitud)
             <dd class="data-val">{m.tamanio}</dd>
           </div>
         )}
-        {m.whatsapp && (
+        {m.whatsapp && !reunido && (
           <div class="data-row">
             <dt class="data-label">WhatsApp</dt>
             <dd class="data-val"><a href={"https://wa.me/58" + m.whatsapp.slice(1)} class="dato-enlace">{m.whatsapp}</a></dd>
@@ -153,9 +154,10 @@ const mapsHref = (m.latitud && m.longitud)
           data-url={`https://protegecolitas.org/mascota/${m.id}`}
           data-nombre={m.nombre ?? 'Mascota'}
           data-zona={m.zona ?? ''}
+          data-reunido={reunido ? '1' : undefined}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span id="compartirLabel">Compartir este reporte</span>
+          <span id="compartirLabel">{reunido ? 'Compartir historia' : 'Compartir este reporte'}</span>
         </button>
       </div>
 
@@ -169,7 +171,7 @@ const mapsHref = (m.latitud && m.longitud)
   <!-- Menú de compartir propio — funciona en TODOS los navegadores (no depende de navigator.share) -->
   <dialog id="share-dialog" class="share-dialog" aria-label="Compartir mascota">
     <div class="share-sheet">
-      <p class="share-sheet-title">Compartir este reporte</p>
+      <p class="share-sheet-title">{reunido ? 'Compartir historia' : 'Compartir este reporte'}</p>
       <div class="share-options">
         <a id="sh-wa" class="share-opt share-link" target="_blank" rel="noopener noreferrer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--wa)" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.119.553 4.107 1.516 5.836L.057 23.447a.5.5 0 00.611.612l5.638-1.471A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
@@ -325,7 +327,7 @@ const mapsHref = (m.latitud && m.longitud)
       const zona = shareBtn.getAttribute('data-zona') || '';
       openShare({
         url: shareBtn.getAttribute('data-url') || window.location.href,
-        text: '¿La has visto? ' + (zona ? 'Vista en ' + zona + '. ' : '') + 'Ayuda a reunir a ' + nombre + ' con su familia.'
+        text: shareBtn.getAttribute('data-reunido') ? nombre + ' ya está con su familia. Mira su historia en Protege Colitas.' : '¿La has visto? ' + (zona ? 'Vista en ' + zona + '. ' : '') + 'Ayuda a reunir a ' + nombre + ' con su familia.'
       });
       return;
     }

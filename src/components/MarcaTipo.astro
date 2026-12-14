@@ -1,0 +1,21 @@
+---
+// Marca circular del tipo de noticia
+const marcas: Record<string, string> = {
+  alerta: 'M12 4l9 16H3L12 4zM12 10v4M12 17h.01',
+  rescate: 'M12 21s-7-4.5-7-11a4 4 0 017-2.6A4 4 0 0119 10c0 6.5-7 11-7 11z',
+  buenas: 'M5 12.5l4.5 4.5L19 7.5',
+  info: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5M12 8h.01',
+}
+const tipo = Astro.props.tipo in marcas ? Astro.props.tipo as string : 'info'
+const nombre = { alerta: 'Alerta', rescate: 'Rescate', buenas: 'Buenas noticias', info: 'Información' }[tipo]
+---
+<span class={`marca marca-${tipo}`} role="img" aria-label={nombre}>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={marcas[tipo]}/></svg>
+</span>
+
+<style>
+  .marca { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: var(--hundido); color: var(--marron); }
+  .marca-alerta { background: var(--perdido-fondo); color: var(--perdido); }
+  .marca-rescate { background: var(--encontrado-fondo); color: var(--encontrado); }
+  .marca-buenas { background: var(--reunido-fondo); color: var(--reunido); }
+</style>
