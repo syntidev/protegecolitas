@@ -47,7 +47,7 @@ const zonas = [...new Set(
       <section class="vl-left" aria-label="Directorio de veterinarios">
 
         <div class="vl-header">
-          <h1 class="vl-title">Veterinarios <em>voluntarios</em></h1>
+          <h1 class="page-title">Veterinarios voluntarios</h1>
           <p class="vl-sub">{total} profesionales disponibles post-terremoto</p>
         </div>
 
@@ -61,7 +61,7 @@ const zonas = [...new Set(
               type="search"
               id="searchVets"
               placeholder="Buscar por nombre o zona..."
-              class="vl-search-input"
+              class="input-glass vl-search-input"
               autocomplete="off"
               aria-label="Buscar veterinarios"
             />
@@ -102,17 +102,14 @@ const zonas = [...new Set(
                         <span>{v.zona}</span>
                       </div>
                     </div>
-                    <div class="vc-badges">
-                      <span class={`badge-horario ${has24 ? 'badge-24h' : 'badge-consultar'}`}>
-                        {has24 ? '24h' : 'Consultar'}
-                      </span>
-                      {v.gratuito && (
-                        <span class="badge-free">Gratuito ✓</span>
-                      )}
-                    </div>
                   </div>
 
-                  {v.servicios && (
+                <div class="vc-chips">
+                  {v.gratuito && <span class="badge-estado badge-reunido">Gratuito</span>}
+                </div>
+                {v.horario && <p class="vc-horario">{v.horario}</p>}
+
+                {v.servicios && (
                     <p class="vc-servicios" title={v.servicios}>{v.servicios}</p>
                   )}
 
@@ -133,13 +130,11 @@ const zonas = [...new Set(
           </div>
         ) : (
           <div class="empty-state">
-            <span class="empty-icon" aria-hidden="true">🩺</span>
             <p class="empty-msg">Sé el primero en registrarte como veterinario voluntario.</p>
           </div>
         )}
 
         <div id="noResults" class="no-results" style="display:none" role="status" aria-live="polite">
-          <span class="no-results-icon" aria-hidden="true">🔍</span>
           <p>Sin resultados para esa búsqueda — prueba con otro nombre o zona.</p>
         </div>
       </section>
@@ -161,7 +156,7 @@ const zonas = [...new Set(
                 </label>
                 <input
                   type="text" id="vet-nombre" name="nombre"
-                  class="form-input" placeholder="Dr. García / Clínica Las Mercedes"
+                  class="input-glass" placeholder="Dr. García / Clínica Las Mercedes"
                   autocomplete="name" required
                 />
                 <p class="field-error" id="err-nombre" role="alert"></p>
@@ -173,7 +168,7 @@ const zonas = [...new Set(
                 </label>
                 <input
                   type="text" id="vet-zona" name="zona"
-                  class="form-input" placeholder="Ej: Porlamar, Nueva Esparta"
+                  class="input-glass" placeholder="Ej: Porlamar, Nueva Esparta"
                   autocomplete="off" required
                 />
                 <p class="field-error" id="err-zona" role="alert"></p>
@@ -184,11 +179,10 @@ const zonas = [...new Set(
                   WhatsApp <span class="req" aria-hidden="true">*</span>
                   <span class="field-note">04XX-XXXXXXX</span>
                 </label>
-                <div class="wa-wrap" id="waWrap">
-                  <span class="wa-prefix" aria-hidden="true">🇻🇪</span>
+                <div class="wa-field" id="waWrap">
                   <input
                     type="tel" id="vet-whatsapp" name="whatsapp"
-                    class="form-input wa-input"
+                    class="input-glass wa-input"
                     placeholder="04141234567" maxlength="11"
                     autocomplete="tel" inputmode="numeric" required
                   />
@@ -201,7 +195,7 @@ const zonas = [...new Set(
                 <label class="field-label" for="vet-servicios">Servicios que ofreces</label>
                 <textarea
                   id="vet-servicios" name="servicios"
-                  class="form-input form-textarea"
+                  class="input-glass"
                   placeholder="Ej: Consulta general, vacunas, cirugía menor"
                   rows="3" autocomplete="off"
                 ></textarea>
@@ -211,14 +205,13 @@ const zonas = [...new Set(
                 <label class="field-label" for="vet-horario">Horario disponible</label>
                 <input
                   type="text" id="vet-horario" name="horario"
-                  class="form-input" placeholder="Ej: Lun–Vie 8am–4pm / 24 horas"
+                  class="input-glass" placeholder="Ej: Lun–Vie 8am–4pm / 24 horas"
                   autocomplete="off"
                 />
               </div>
 
               <label class="checkbox-label">
                 <input type="checkbox" name="gratuito" value="true" class="checkbox-input" id="vet-gratuito" />
-                <span class="checkbox-box" aria-hidden="true"></span>
                 <span>Ofrezco atención gratuita</span>
               </label>
 
@@ -227,7 +220,7 @@ const zonas = [...new Set(
             <p class="field-error form-error" id="formError" role="alert"></p>
 
             <button type="submit" class="btn-submit" id="vetSubmit">
-              <span id="btnLabel">Registrarme como voluntario →</span>
+              <span id="btnLabel">Registrarme como voluntario</span>
               <span id="btnSpinner" class="spinner" aria-hidden="true" style="display:none"></span>
             </button>
           </form>
@@ -247,512 +240,42 @@ const zonas = [...new Set(
 </Base>
 
 <style>
-/* ── Wrapper & layout ─────────────────────────────────────────────── */
-.vl-wrap {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 28px 16px 80px;
-  width: 100%;
-}
-
-.vl-page {
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
-}
-
-@media (min-width: 1024px) {
-  .vl-page {
-    display: grid;
-    grid-template-columns: 1fr 340px;
-    gap: 48px;
-    align-items: start;
-  }
-}
-
-/* ── Left column ─────────────────────────────────────────────────── */
-.vl-left {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-width: 0;
-}
-
-.vl-header { display: flex; flex-direction: column; gap: 6px; }
-
-.vl-title {
-  font-family: 'Fredoka', sans-serif;
-  font-weight: 700;
-  font-size: clamp(24px, 5vw, 32px);
-  line-height: 1.1;
-  color: var(--marron);
-  margin: 0;
-  text-wrap: balance;
-}
-.vl-title em { font-style: normal; color: var(--amarillo); }
-
-.vl-sub {
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  color: var(--gris-txt);
-  margin: 0;
-}
-
-/* ── Filters ─────────────────────────────────────────────────────── */
-.vl-filters { display: flex; flex-direction: column; gap: 10px; }
-
-.vl-search-wrap {
-  position: relative;
-}
-.search-icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--gris-txt);
-  pointer-events: none;
-  flex-shrink: 0;
-}
-.vl-search-input {
-  width: 100%;
-  padding: 12px 14px 12px 42px;
-  background: rgba(255,255,255,0.85);
-  border: 1.5px solid rgba(255,255,255,0.9);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(61,28,2,0.06);
-  font-family: 'Inter', sans-serif;
-  font-size: 15px;
-  color: var(--marron);
-  outline: none;
-  transition: border-color .15s, box-shadow .15s;
-  -webkit-appearance: none;
-  appearance: none;
-  box-sizing: border-box;
-}
-.vl-search-input::placeholder { color: var(--gris-txt); }
-.vl-search-input:focus {
-  border-color: var(--amarillo);
-  box-shadow: 0 0 0 3px rgba(245,193,7,0.15);
-}
-
-/* chips */
-.chip-row {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 4px;
-}
-.chip-row::-webkit-scrollbar { display: none; }
-
-.chip {
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-family: 'Inter', sans-serif;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--marron);
-  background: rgba(255,255,255,0.8);
-  border: 1.5px solid var(--border);
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: background .15s, border-color .15s, color .15s, transform .1s;
-  min-height: 36px;
-  display: inline-flex;
-  align-items: center;
-  -webkit-tap-highlight-color: transparent;
-}
-.chip:hover { background: rgba(255,255,255,0.98); border-color: var(--marron); }
-.chip:active { transform: scale(.97); }
-
-.chip--active.chip-zona,
-.chip--active.chip-zona:hover {
-  background: var(--amarillo);
-  border-color: var(--amarillo);
-  color: var(--marron);
-}
-.chip--active.chip-24h,
-.chip--active.chip-24h:hover {
-  background: var(--marron);
-  border-color: var(--marron);
-  color: #fff;
-}
-
-/* ── Vets grid ───────────────────────────────────────────────────── */
-.vets-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-}
-@media (min-width: 600px) {
-  .vets-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-/* ── Vet card ────────────────────────────────────────────────────── */
-.vet-card {
-  background: rgba(255,255,255,0.78);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border: 1px solid rgba(255,255,255,0.92);
-  border-radius: 18px;
-  box-shadow: 0 4px 20px rgba(61,28,2,0.08);
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  transition: box-shadow .18s ease, transform .18s ease;
-}
-.vet-card:hover {
-  box-shadow: 0 8px 32px rgba(61,28,2,0.13);
-  transform: translateY(-2px);
-}
-
-.vc-top { display: flex; gap: 12px; align-items: flex-start; }
-
-.vc-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--amarillo);
-  color: var(--marron);
-  font-family: 'Fredoka', sans-serif;
-  font-weight: 700;
-  font-size: 17px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  letter-spacing: .02em;
-}
-
-.vc-meta {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.vc-name {
-  font-family: 'Inter', sans-serif;
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--marron);
-  line-height: 1.25;
-  display: block;
-}
-.vc-zona {
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  font-family: 'Inter', sans-serif;
-  font-size: 12.5px;
-  color: var(--gris-txt);
-  line-height: 1.4;
-}
-.vc-zona svg { margin-top: 2px; flex-shrink: 0; }
-
-.vc-badges {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.badge-horario {
-  font-family: 'Inter', sans-serif;
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 20px;
-  white-space: nowrap;
-}
-.badge-24h { background: var(--rojo); color: #fff; }
-.badge-consultar { background: rgba(107,58,42,0.08); color: var(--marron); }
-
-.badge-free {
-  font-family: 'Inter', sans-serif;
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 20px;
-  background: rgba(22,163,74,0.12);
-  color: #15803d;
-  white-space: nowrap;
-}
-
-.vc-servicios {
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  color: var(--gris-txt);
-  line-height: 1.5;
-  margin: 0;
-  text-wrap: pretty;
-}
-
-.btn-wa {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: #25D366;
-  color: #fff;
-  font-family: 'Inter', sans-serif;
-  font-size: 13.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: opacity .15s;
-  -webkit-tap-highlight-color: transparent;
-  margin-top: auto;
-}
-.btn-wa:hover { opacity: .9; }
-.btn-wa:active { opacity: .8; }
-
-.no-wa {
-  font-family: 'Inter', sans-serif;
-  font-size: 12px;
-  color: var(--gris-txt);
-  font-style: italic;
-  text-align: center;
-  margin: 0;
-  padding: 8px 0 4px;
-}
-
-/* empty + no-results */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 60px 20px;
-  text-align: center;
-  gap: 12px;
-}
-.empty-icon { font-size: 48px; line-height: 1; }
-.empty-msg { font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 600; color: var(--marron); margin: 0; }
-
-.no-results {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 40px 20px;
-  text-align: center;
-  gap: 10px;
-}
-.no-results-icon { font-size: 36px; line-height: 1; }
-.no-results p { font-family: 'Inter', sans-serif; font-size: 14px; color: var(--gris-txt); margin: 0; }
-
-/* ── Right column (sticky form) ─────────────────────────────────── */
-.vl-right {
-  width: 100%;
-}
-@media (min-width: 1024px) {
-  .vl-right {
-    position: sticky;
-    top: 84px;
-  }
-}
-
-/* form card */
-.form-card {
-  background: rgba(255,255,255,0.82);
-  backdrop-filter: blur(20px) saturate(190%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
-  border: 1px solid rgba(255,255,255,0.95);
-  border-radius: 20px;
-  box-shadow: 0 8px 40px rgba(61,28,2,0.11);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.fc-header { display: flex; flex-direction: column; gap: 4px; }
-.fc-title {
-  font-family: 'Fredoka', sans-serif;
-  font-weight: 700;
-  font-size: 20px;
-  color: var(--marron);
-  margin: 0;
-}
-.fc-sub {
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  color: var(--gris-txt);
-  margin: 0;
-}
-
-/* form fields */
-.form-fields { display: flex; flex-direction: column; gap: 16px; }
-.field-group { display: flex; flex-direction: column; gap: 5px; }
-
-.field-label {
-  font-family: 'Inter', sans-serif;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--marron);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-.req { color: var(--rojo); font-size: 14px; }
-.field-note { font-size: 11px; font-weight: 500; color: var(--gris-txt); }
-
-.form-input {
-  width: 100%;
-  padding: 11px 13px;
-  background: rgba(255,255,255,0.85);
-  border: 1.5px solid rgba(255,255,255,0.9);
-  border-radius: 10px;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  color: var(--marron);
-  outline: none;
-  transition: border-color .15s;
-  -webkit-appearance: none;
-  appearance: none;
-  box-sizing: border-box;
-}
-.form-input::placeholder { color: var(--gris-txt); }
-.form-input:focus { border-color: var(--amarillo); }
-.form-input.error { border-color: var(--rojo); }
-.form-textarea { resize: vertical; min-height: 76px; }
-
-/* WA input group */
-.wa-wrap {
-  display: flex;
-  align-items: center;
-  background: rgba(255,255,255,0.85);
-  border: 1.5px solid rgba(255,255,255,0.9);
-  border-radius: 10px;
-  overflow: hidden;
-  transition: border-color .15s;
-}
-.wa-wrap:focus-within { border-color: var(--amarillo); }
-.wa-wrap.valid   { border-color: var(--verde); }
-.wa-wrap.invalid { border-color: var(--rojo); }
-.wa-prefix { padding: 0 8px 0 12px; font-size: 18px; flex-shrink: 0; }
-.wa-input  { flex: 1; border: none !important; border-radius: 0 !important; padding: 11px 0; background: transparent; }
-.wa-input:focus { border: none; outline: none; }
-.wa-status { padding: 0 10px; font-size: 16px; flex-shrink: 0; }
-
-/* Checkbox */
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  font-size: 13.5px;
-  color: var(--marron);
-  user-select: none;
-}
-.checkbox-input { position: absolute; opacity: 0; width: 0; height: 0; }
-.checkbox-box {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  border: 1.5px solid rgba(255,255,255,0.9);
-  background: rgba(255,255,255,0.85);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background .15s, border-color .15s;
-}
-.checkbox-input:checked + .checkbox-box {
-  background: var(--amarillo);
-  border-color: var(--amarillo);
-}
-.checkbox-input:checked + .checkbox-box::after {
-  content: '';
-  display: block;
-  width: 5px;
-  height: 9px;
-  border: 2px solid var(--marron);
-  border-top: none;
-  border-left: none;
-  transform: rotate(45deg) translate(-1px, -1px);
-}
-.checkbox-input:focus-visible + .checkbox-box {
-  outline: 2px solid var(--amarillo);
-  outline-offset: 2px;
-}
-
-/* errors */
-.field-error { font-size: 11.5px; font-weight: 600; color: var(--rojo); min-height: 14px; }
-.form-error  { font-size: 12.5px; text-align: center; padding: 10px; background: #fef2f2; border-radius: 10px; margin-bottom: 8px; }
-
-/* submit */
-.btn-submit {
-  width: 100%;
-  min-height: 48px;
-  background: var(--marron);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-family: 'Inter', sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  transition: opacity .15s, transform .1s;
-  -webkit-tap-highlight-color: transparent;
-}
-.btn-submit:hover:not(:disabled) { opacity: .88; }
-.btn-submit:disabled { opacity: .6; cursor: not-allowed; }
-.btn-submit:active:not(:disabled) { transform: scale(.98); }
-
-.spinner {
-  width: 18px;
-  height: 18px;
-  border: 2.5px solid rgba(255,255,255,.35);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: spin .7s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* success */
-.success-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 14px;
-  background: #f0fdf4;
-  border: 1.5px solid #bbf7d0;
-}
-.success-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--verde);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.success-banner strong { display: block; font-size: 14px; color: #15803d; margin-bottom: 4px; }
-.success-banner p { font-size: 12.5px; color: #166534; margin: 0; }
-
-@media (prefers-reduced-motion: reduce) {
-  .vet-card, .btn-wa, .chip { transition: none; }
-  .vet-card:hover { transform: none; }
-  .spinner { animation: none; }
-}
+  .vl-page { max-width: 1200px; margin: 0 auto; padding: var(--s-5) var(--s-4) var(--s-7); display: grid; gap: var(--s-6); }
+  .vl-left, .vl-right { min-width: 0; }
+  @media (min-width: 960px) { .vl-page { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; } }
+  .vl-header { margin-bottom: var(--s-4); }
+  .vl-sub { color: var(--texto-suave); }
+  .vl-filters { display: grid; gap: var(--s-3); margin-bottom: var(--s-4); }
+  .vl-search-wrap { position: relative; }
+  .vl-search-wrap .vl-search-input { padding-left: 44px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .chip.chip--active { background: var(--marron); border-color: var(--marron); color: var(--superficie); }
+  .vets-grid { display: grid; gap: var(--s-3); }
+  @media (min-width: 680px) { .vets-grid { grid-template-columns: 1fr 1fr; } }
+  .vet-card { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; padding: var(--s-4); background: var(--superficie); border-radius: var(--r-tarjeta); box-shadow: var(--e-tarjeta); overflow-wrap: anywhere; }
+  .vc-top { display: flex; align-items: center; gap: var(--s-3); }
+  .vc-avatar { width: var(--toque); height: var(--toque); flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--hundido); color: var(--marron); font-weight: 600; font-size: 15px; }
+  .vc-meta { min-width: 0; }
+  .vc-name { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--marron); }
+  .vc-zona { display: flex; align-items: center; gap: var(--s-1); font-size: 14px; color: var(--texto-suave); }
+  .vc-zona svg { flex-shrink: 0; }
+  .vc-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .vc-horario { font-size: 13px; color: var(--texto-suave); }
+  .vc-servicios { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.5; }
+  .vet-card .btn-wa { margin-top: auto; min-height: var(--toque); }
+  .no-wa { margin-top: auto; font-size: 13px; color: var(--texto-suave); }
+  .empty-state, .no-results { justify-content: center; padding: var(--s-7) var(--s-4); text-align: center; color: var(--texto-suave); }
+  .form-card { padding: var(--s-5) var(--s-4); background: var(--superficie); border-radius: var(--r-tarjeta); box-shadow: var(--e-tarjeta); }
+  .fc-title { font-size: 24px; color: var(--marron); }
+  .fc-sub { font-size: 14px; color: var(--texto-suave); margin-bottom: var(--s-4); }
+  .form-fields { display: grid; gap: var(--s-4); margin-bottom: var(--s-4); }
+  .checkbox-label { display: flex; align-items: center; gap: var(--s-3); min-height: var(--toque); cursor: pointer; }
+  .checkbox-input { width: 22px; height: 22px; accent-color: var(--marron); }
+  .btn-submit { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: var(--s-2); border: 0; border-radius: var(--r-pill); background: var(--marron); color: var(--superficie); font-size: 16px; font-weight: 600; cursor: pointer; }
+  .btn-submit:disabled { opacity: .7; cursor: default; }
+  .spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--linea); border-top-color: var(--superficie); animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .success-banner { align-items: flex-start; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-campo); background: var(--reunido-fondo); color: var(--reunido); }
 </style>
 
 <script>
